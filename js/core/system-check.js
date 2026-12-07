@@ -1,6 +1,6 @@
 import {FIREBASE_CONFIG} from '../config/firebase-config.js';
 
-const KEY = 'jmbhub-system-check-v1';
+const KEY = 'jmbhub-system-check-v2';
 const errors = [];
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.addEventListener('error', event => errors.push(event.message || 'Page error'));
