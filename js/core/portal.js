@@ -1,3 +1,4 @@
+import './system-check.js';
 import {auth,db} from './firebase.js';
 import './experience.js';
 import './birthday-wishes.js';

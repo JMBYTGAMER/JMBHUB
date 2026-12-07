@@ -87,4 +87,5 @@ else throw Error('This tool is not yet available.');
 result.textContent=out||'Done.';
 }catch(e){result.textContent='Please check your input: '+e.message}}
 document.querySelector('#etSearch').addEventListener('input',draw);document.querySelector('#etFilters').addEventListener('click',e=>{const b=e.target.closest('button[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('#etFilters button').forEach(x=>x.classList.toggle('active',x===b));draw()});document.querySelector('#etRun').onclick=run;document.querySelector('#etClear').onclick=()=>{form.querySelectorAll('input,textarea').forEach(x=>x.value='');result.textContent='Cleared.'};document.querySelector('#etCopy').onclick=()=>navigator.clipboard?.writeText(result.textContent);draw();
-</script><script type="module" src="../js/core/system-check.js"></script>\n</body></html>
+</script><script type="module" src="../js/core/system-check.js"></script>
+</body></html>
