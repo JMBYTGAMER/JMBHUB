@@ -1,0 +1,46 @@
+/* JMB HUB — visual renovation layer */
+:root{--jmb-glow:rgba(116,91,255,.22);--jmb-glass:rgba(17,24,46,.76)}
+.jmb-live-hub{padding-top:clamp(18px,3vw,30px)}
+.jmb-live-hub .jmb-hub-banner{
+  border-radius:30px;
+  border-color:rgba(157,151,255,.28);
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(36,211,238,.18),transparent 38%),
+    radial-gradient(ellipse at 0 100%,rgba(126,87,255,.2),transparent 46%),
+    linear-gradient(135deg,rgba(20,27,54,.97),rgba(7,13,29,.98));
+  box-shadow:0 26px 90px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);
+}
+.jmb-hub-copy h1{font-weight:900;letter-spacing:-1.7px}
+.jmb-hub-copy h1 span{background:linear-gradient(100deg,#b6a2ff,#67e5ff);color:transparent;background-clip:text;-webkit-background-clip:text}
+.jmb-hub-actions .btn{min-height:48px}
+.jmb-hub-quicklink,.feature-card{
+  border-color:rgba(171,184,255,.15);
+  background:linear-gradient(145deg,rgba(26,34,61,.82),rgba(10,16,32,.9));
+  box-shadow:0 12px 34px rgba(0,0,0,.12);
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.jmb-hub-quicklink:hover,.feature-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(135,119,255,.48);
+  box-shadow:0 18px 42px rgba(0,0,0,.22),0 0 26px var(--jmb-glow);
+}
+#features{padding-top:clamp(30px,5vw,56px)}
+.section-head h2{letter-spacing:-1.1px}
+@media(max-width:700px){
+ .jmb-live-hub{padding-top:14px}
+ .jmb-live-hub .jmb-hub-banner{padding:22px 18px;border-radius:23px}
+ .jmb-hub-copy h1{font-size:clamp(30px,9vw,42px);letter-spacing:-1.1px}
+ .jmb-hub-actions{display:grid;grid-template-columns:1fr;gap:10px}
+ .jmb-hub-actions .btn{width:100%;justify-content:center}
+ .jmb-hub-quicklinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jmb-hub-quicklink{min-width:0}
+ .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .feature-card{min-width:0;padding:15px}
+}
+@media(max-width:380px){
+ .jmb-hub-quicklinks,.feature-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .jmb-hub-quicklink,.feature-card{transition:none}
+ .jmb-hub-quicklink:hover,.feature-card:hover{transform:none}
+}
