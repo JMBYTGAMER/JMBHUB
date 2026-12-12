@@ -97,7 +97,7 @@ function startBirthdaySong(){
 }
 function update(){
   const b=document.querySelector('#jmbSoundToggle');if(!b)return;
-  b.textContent=enabled?'Sound on':'Sound off';
+  b.textContent=enabled?'♫':'♪';
   b.title=enabled?'Turn JMB HUB sound off':'Turn JMB HUB sound on';
   b.setAttribute('aria-label',b.title);
   b.setAttribute('aria-pressed',String(enabled));
@@ -142,8 +142,15 @@ function init(){
     b=document.createElement('button');
     b.id='jmbSoundToggle';b.className='btn btn-ghost jmb-sound-toggle';
     b.type='button';b.setAttribute('aria-label','Toggle JMB sound effects and music');
-    document.body.append(b);
   }
+  /* Keep the sound control outside the header/navigation and force a compact floating position. */
+  if(b.parentElement!==document.body)document.body.append(b);
+  const compact={position:'fixed',top:'auto',right:'12px',bottom:'calc(12px + env(safe-area-inset-bottom))',left:'auto',width:'44px',minWidth:'44px',maxWidth:'44px',height:'44px',minHeight:'44px',maxHeight:'44px',padding:'0',margin:'0',display:'grid',placeItems:'center',overflow:'hidden',borderRadius:'14px',fontSize:'21px',lineHeight:'1',zIndex:'9990'};
+  Object.entries(compact).forEach(([key,value])=>b.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
+  b.style.setProperty('background','linear-gradient(145deg,rgba(124,92,255,.96),rgba(55,113,255,.96))','important');
+  b.style.setProperty('color','#fff','important');
+  b.style.setProperty('border','1px solid rgba(174,160,255,.34)','important');
+  b.style.setProperty('box-shadow','0 8px 26px rgba(65,75,190,.32)','important');
   b.onclick=()=>JMBMusic.setEnabled(!enabled);update();
   document.addEventListener('click',e=>{
     const t=e.target instanceof Element?e.target:null;if(!t)return;
