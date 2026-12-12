@@ -148,8 +148,10 @@ async function firstVisitCheck() {
   status.textContent = warnings ? warnings + ' item(s) need attention' : 'All browser checks passed';
   bar.style.width = '100%';
   markChecked();
-  enter.hidden = false;
-  enter.focus({preventScroll:true});
+  enter.hidden = true;
+  status.textContent = warnings ? warnings + ' item(s) noted · opening JMB HUB' : 'Checks complete · opening JMB HUB';
+  await delay(reducedMotion ? 80 : 850);
+  dismiss();
 }
 enter.addEventListener('click',dismiss);
 
@@ -182,7 +184,8 @@ if (wasChecked()) {
     status.textContent = 'Basic startup check';
     bar.style.width = '100%';
     markChecked();
-    enter.hidden = false;
+    enter.hidden = true;
+    window.setTimeout(dismiss, reducedMotion ? 80 : 700);
   });
 }
 
