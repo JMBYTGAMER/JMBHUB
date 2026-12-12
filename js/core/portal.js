@@ -7,7 +7,7 @@ import './command-center.js';
 import {startGlobalCoin} from '../coin.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js';
 import {initTelemetry} from './telemetry.js';
-import './sound.js';
+import './sound.js?v=20261212-desktop-fix';
 import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
 /* Shared JMBHUB portal behavior */
 const links=[

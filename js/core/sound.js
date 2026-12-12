@@ -140,11 +140,11 @@ function init(){
   let b=document.getElementById('jmbSoundToggle');
   if(!b){
     b=document.createElement('button');
-    b.id='jmbSoundToggle';b.className='btn btn-ghost jmb-sound-toggle';
+    b.id='jmbSoundToggle';b.className='jmb-sound-toggle';
     b.type='button';b.setAttribute('aria-label','Toggle JMB sound effects and music');
   }
   /* Keep the sound control outside the header/navigation and force a compact floating position. */
-  if(b.parentElement!==document.body)document.body.append(b);
+  if(b.parentElement!==document.documentElement)document.documentElement.append(b);
   const compact={position:'fixed',top:'auto',right:'12px',bottom:'calc(12px + env(safe-area-inset-bottom))',left:'auto',width:'44px',minWidth:'44px',maxWidth:'44px',height:'44px',minHeight:'44px',maxHeight:'44px',padding:'0',margin:'0',display:'grid',placeItems:'center',overflow:'hidden',borderRadius:'14px',fontSize:'21px',lineHeight:'1',zIndex:'9990'};
   Object.entries(compact).forEach(([key,value])=>b.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   b.style.setProperty('background','linear-gradient(145deg,rgba(124,92,255,.96),rgba(55,113,255,.96))','important');
