@@ -169,7 +169,7 @@ if (sidebar) {
 const mobileActions = document.querySelector('.mobile-head .portal-top-actions');
 if (mobileActions) mobileActions.append(makeTrigger());
 const topnav = document.querySelector('.topnav');
-if (topnav) topnav.append(makeTrigger());
+if (topnav) topnav.prepend(makeTrigger());
 if (!sidebar && !mobileActions && !topnav) {
   const trigger = makeTrigger();
   trigger.classList.add('jmb-command-floating');
