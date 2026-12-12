@@ -397,3 +397,39 @@
   body:not(.app-body) .topbar>.topnav>.jmb-command-trigger>span:first-child{font-size:17px}
   body:not(.app-body) .topbar>.topnav>.jmb-command-trigger>span:nth-child(2){display:inline!important}
 }
+
+
+/* JMB HUB responsive renovation — Dec 2026 */
+@media (max-width:700px){
+  body:not(.app-body) .topbar.container{
+    display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+    width:100%;max-width:none;padding:10px 14px;
+  }
+  body:not(.app-body) .topbar>.brand{flex:0 0 100%;min-width:0}
+  body:not(.app-body) .topbar>.topnav{
+    display:flex!important;flex:1 1 100%;width:100%;min-width:0;
+    align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;
+    white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    padding:2px 0 5px;
+  }
+  body:not(.app-body) .topbar>.topnav::-webkit-scrollbar{display:none}
+  body:not(.app-body) .topbar>.topnav>a{flex:0 0 auto;padding:9px 11px;font-size:12px}
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger{
+    order:-1;flex:0 0 auto!important;display:inline-flex!important;
+    align-items:center;justify-content:center;gap:6px;
+    min-width:104px!important;width:auto!important;height:38px;
+    padding:7px 11px!important;margin:0!important;font-size:12px!important;
+    border-radius:12px!important;
+  }
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger>span:nth-child(2){display:inline!important}
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger kbd{display:none!important}
+  #jmbSoundToggle.jmb-sound-toggle{
+    width:38px!important;min-width:38px!important;max-width:38px!important;
+    height:38px!important;min-height:38px!important;max-height:38px!important;
+    right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+    border-radius:50%!important;font-size:19px!important;z-index:9990!important;
+  }
+}
+@media (min-width:701px){
+  #jmbSoundToggle.jmb-sound-toggle{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:50%!important}
+}
