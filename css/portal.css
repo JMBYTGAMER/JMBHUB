@@ -370,3 +370,30 @@
 .jmb-sound-toggle::after{content:none!important}
 .jmb-sound-toggle:focus-visible{outline:3px solid rgba(115,220,255,.85);outline-offset:3px}
 @media(max-width:700px){.jmb-sound-toggle{right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;border-radius:14px!important}}
+
+
+/* Mobile homepage navigation: keep search visible instead of clipped off-screen. */
+@media(max-width:700px){
+  body:not(.app-body) .topbar{
+    height:auto!important;min-height:68px;flex-wrap:wrap!important;
+    align-items:center;gap:8px;padding-top:10px;padding-bottom:8px;
+  }
+  body:not(.app-body) .topbar>.brand{flex:1 0 auto;min-width:0}
+  body:not(.app-body) .topbar>.topnav{
+    order:2;flex:1 0 100%;width:100%;min-width:0;
+    display:flex;align-items:center;gap:6px;
+    overflow-x:auto;overflow-y:hidden;white-space:nowrap;
+    padding:2px 0 5px;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  body:not(.app-body) .topbar>.topnav::-webkit-scrollbar{display:none}
+  body:not(.app-body) .topbar>.topnav>a{flex:0 0 auto;font-size:12px;padding:8px 10px}
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger{
+    order:-1;flex:0 0 auto!important;width:auto!important;min-width:92px;
+    height:36px;padding:7px 11px!important;margin:0 2px 0 0!important;
+    display:inline-flex!important;gap:6px!important;font-size:12px!important;
+    border-radius:11px!important;
+  }
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger>span:first-child{font-size:17px}
+  body:not(.app-body) .topbar>.topnav>.jmb-command-trigger>span:nth-child(2){display:inline!important}
+}
