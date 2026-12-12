@@ -1,7 +1,6 @@
 import './system-check.js?v=20261212-auto-enter-2';
 import {auth,db} from './firebase.js';
 import './experience.js';
-import './birthday-wishes.js';
 import './coin-notifications.js';
 import './command-center.js?v=20261212-mobile-search-3';
 import {startGlobalCoin} from '../coin.js';
