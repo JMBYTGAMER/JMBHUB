@@ -354,3 +354,53 @@
 
 /* Tool workspaces must sit above the fixed mobile navigation bar. */
 .jmb-workspace-overlay{z-index:10050!important}
+
+
+/* JMB HUB desktop + mobile sound control: compact, never stretch across the screen. */
+.jmb-sound-toggle{
+  position:fixed!important;
+  top:auto!important;
+  right:18px!important;
+  bottom:18px!important;
+  left:auto!important;
+  width:46px!important;
+  min-width:46px!important;
+  max-width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  padding:0!important;
+  margin:0!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  border:1px solid rgba(174,160,255,.34)!important;
+  border-radius:15px!important;
+  background:linear-gradient(145deg,rgba(124,92,255,.96),rgba(55,113,255,.96))!important;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:1!important;
+  box-shadow:0 8px 26px rgba(65,75,190,.32)!important;
+  z-index:9990!important;
+  cursor:pointer;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+.jmb-sound-toggle::after{
+  content:'♫';
+  color:#fff;
+  font-size:21px;
+  line-height:1;
+  font-weight:800;
+}
+.jmb-sound-toggle[aria-pressed="false"]::after{content:'♪';opacity:.82}
+.jmb-sound-toggle:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 32px rgba(65,75,190,.42)!important}
+.jmb-sound-toggle:focus-visible{outline:3px solid rgba(115,220,255,.85);outline-offset:3px}
+@media(max-width:700px){
+  .jmb-sound-toggle{
+    right:12px!important;
+    bottom:calc(12px + env(safe-area-inset-bottom))!important;
+    width:44px!important;min-width:44px!important;max-width:44px!important;
+    height:44px!important;min-height:44px!important;max-height:44px!important;
+    border-radius:14px!important;
+  }
+}

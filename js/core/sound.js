@@ -97,7 +97,9 @@ function startBirthdaySong(){
 }
 function update(){
   const b=document.querySelector('#jmbSoundToggle');if(!b)return;
-  b.textContent=enabled?'🔊 Sound on':'🔇 Sound off';
+  b.textContent=enabled?'Sound on':'Sound off';
+  b.title=enabled?'Turn JMB HUB sound off':'Turn JMB HUB sound on';
+  b.setAttribute('aria-label',b.title);
   b.setAttribute('aria-pressed',String(enabled));
 }
 
