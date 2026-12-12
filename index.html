@@ -21,7 +21,7 @@
   <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
   <link rel="alternate icon" href="/assets/jmbhub-logo.png" type="image/png">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/portal.css?v=20261212-sound-fix-2">
   <script type="application/ld+json">
   {
     "@context":"https://schema.org",
@@ -44,6 +44,21 @@
   <link rel="stylesheet" href="css/aurora-finish.css">
   <link rel="stylesheet" href="css/portal-polish.css?v=20261113-restore">
   <link rel="stylesheet" href="css/policies.css?v=20261113-restore">
+  <style id="jmb-sound-emergency-fix">
+    #jmbSoundToggle.jmb-sound-toggle{
+      position:fixed!important;top:auto!important;right:16px!important;bottom:16px!important;left:auto!important;
+      z-index:2147483000!important;display:grid!important;place-items:center!important;
+      box-sizing:border-box!important;width:44px!important;min-width:44px!important;max-width:44px!important;
+      height:44px!important;min-height:44px!important;max-height:44px!important;
+      padding:0!important;margin:0!important;border-radius:50%!important;
+      font-size:0!important;line-height:1!important;overflow:hidden!important;
+    }
+    #jmbSoundToggle.jmb-sound-toggle::before{content:"♫";font-size:21px;line-height:1;color:#fff}
+    #jmbSoundToggle.jmb-sound-toggle::after{content:none!important}
+    @media(min-width:701px){
+      #jmbSoundToggle.jmb-sound-toggle{right:20px!important;bottom:20px!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important}
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a><div class="bg-grid"></div><div class="orb orb-a"></div><div class="orb orb-b"></div>
@@ -110,7 +125,7 @@
   </main>
   <footer class="container footer jmb-site-footer"><span>© <span id="year"></span> JMB HUB · Built for the community</span><nav class="jmb-footer-links" aria-label="Footer links"><a href="pages/policies.html">Copyright &amp; Policies</a><a href="pages/support.html">Support</a><a href="pages/manual.html">Help &amp; Tutorials</a><a href="https://github.com/JMBYTGAMER/JMBHUB" target="_blank" rel="noopener noreferrer">GitHub</a></nav></footer>
   <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
-<script type="module" src="js/core/portal.js"></script>
+<script type="module" src="js/core/portal.js?v=20261212-sound-fix-2"></script>
 <script type="module" src="js/core/maintenance.js"></script>
 <script type="module" src="js/core/home-upgrade.js"></script><script type="module" src="js/ads/auto-render.js"></script>
 \n<script type="module" src="js/core/system-check.js"></script>
