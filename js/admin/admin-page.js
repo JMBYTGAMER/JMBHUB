@@ -683,7 +683,8 @@ async function sendAdminNotification(){
       toast('Announcement sent to everyone.','good');
     }else{
       const email=($('#notificationRecipient')?.value||'').trim().toLowerCase();
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Enter a valid registered user email.');
+      const at=email.indexOf('@');
+      if(at<=0||at!==email.lastIndexOf('@')||!email.slice(at+1).includes('.')||email.endsWith('.'))throw new Error('Enter a valid registered user email.');
       const matches=await getDocs(query(collection(db,'profiles'),where('email','==',email),limit(2)));
       if(matches.empty)throw new Error('No registered JMB HUB profile was found for that email.');
       if(matches.size>1)throw new Error('More than one profile matched. Please contact support.');
