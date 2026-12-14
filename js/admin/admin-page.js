@@ -655,6 +655,93 @@ async function saveTelemetry(){
   }
 }
 
+async function sendAdminNotification(){
+  if(!can('notificationsManage')||!db){toast('Your role cannot send notifications.');return}
+  const title=($('#notificationTitle')?.value||'').trim().slice(0,90);
+  const message=($('#notificationMessage')?.value||'').trim().slice(0,700);
+  const type=$('#notificationType')?.value||'info';
+  const audience=$('#notificationAudience')?.value||'all';
+  const status=$('#notificationSendStatus');
+  const button=$('#sendAdminNotification');
+  if(!title||!message){toast('Add a title and message first.');return}
+  if(audience==='user'&&!can('usersRead')){toast('Your role also needs account-directory permission to message one user.');return}
+  button.disabled=true;button.textContent='Sending…';
+  try{
+    if(audience==='all'){
+      await addDoc(collection(db,'announcements'),{
+        title,message,type,audience:'all',status:'published',
+        createdBy:user.uid,createdAt:serverTimestamp()
+      });
+      if(status)status.textContent='Broadcast published. Signed-in users and visitors will see it in JMB HUB.';
+      toast('Announcement sent to everyone.','good');
+    }else{
+      const email=($('#notificationRecipient')?.value||'').trim().toLowerCase();
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Enter a valid registered user email.');
+      const matches=await getDocs(query(collection(db,'profiles'),where('email','==',email),limit(2)));
+      if(matches.empty)throw new Error('No registered JMB HUB profile was found for that email.');
+      if(matches.size>1)throw new Error('More than one profile matched. Please contact support.');
+      const target=matches.docs[0];
+      await addDoc(collection(db,'userNotifications',target.id,'items'),{
+        uid:target.id,title,message,type,status:'unread',
+        createdAt:serverTimestamp(),fromEmail:user.email||''
+      });
+      if(status)status.textContent='Personal notification sent to '+email+'.';
+      toast('Personal notification sent.','good');
+    }
+    $('#notificationTitle').value='';
+    $('#notificationMessage').value='';
+    await loadAdminAnnouncements();
+  }catch(error){
+    console.error('[JMBHUB] Notification send failed',error);
+    if(status)status.textContent='Could not send: '+(error?.message||'Unknown error');
+    toast('Could not send notification: '+(error?.message||'Check Firestore rules.'));
+  }finally{button.disabled=false;button.textContent='Send notification'}
+}
+
+async function loadAdminAnnouncements(){
+  const box=$('#adminAnnouncementHistory');
+  if(!box||!db)return;
+  if(!can('notificationsManage')){box.textContent='Your role does not include notification management.';return}
+  try{
+    const snap=await getDocs(query(collection(db,'announcements'),where('status','==','published'),orderBy('createdAt','desc'),limit(15)));
+    if(snap.empty){box.innerHTML='<p class="muted">No announcements have been published yet.</p>';return}
+    box.innerHTML=snap.docs.map(d=>{
+      const x=d.data();
+      const date=x.createdAt?.toDate?.()?.toLocaleString?.()||'Recently';
+      return '<article class="admin-announcement-row"><div><b>'+esc(x.title||'JMB HUB update')+'</b><p>'+esc(x.message||'')+'</p><small>'+esc(date)+' · '+esc(x.type||'info')+'</small></div><span class="pill">Published</span></article>';
+    }).join('');
+  }catch(error){
+    box.textContent='Could not load announcement history: '+(error?.message||'Check notification permissions.');
+  }
+}
+
+async function loadSiteContent(){
+  const fields=['#siteContentEnabled','#siteContentTitle','#siteContentMessage','#siteContentTone'];
+  if(!db||!fields.every(selector=>$(selector)))return;
+  try{
+    const snap=await getDoc(doc(db,'settings','siteContent'));
+    const x=snap.exists()?snap.data():{};
+    $('#siteContentEnabled').value=x.enabled?'on':'off';
+    $('#siteContentTitle').value=x.title||'JMB HUB notice';
+    $('#siteContentMessage').value=x.message||'';
+    $('#siteContentTone').value=['info','success','warning'].includes(x.tone)?x.tone:'info';
+  }catch(error){toast('Could not load global site content: '+(error?.message||'Check Firestore rules.'))}
+}
+
+async function saveSiteContent(){
+  if(!can('contentManage')||!db){toast('Your role cannot manage global site content.');return}
+  const enabled=$('#siteContentEnabled')?.value==='on';
+  const title=($('#siteContentTitle')?.value||'JMB HUB notice').trim().slice(0,90);
+  const message=($('#siteContentMessage')?.value||'').trim().slice(0,500);
+  const tone=$('#siteContentTone')?.value||'info';
+  try{
+    await setDoc(doc(db,'settings','siteContent'),{
+      enabled,title,message,tone,updatedBy:user.uid,updatedAt:serverTimestamp()
+    },{merge:true});
+    toast(enabled?'Global site message published.':'Global site message turned off.','good');
+  }catch(error){toast('Could not save global site content: '+(error?.message||'Check Firestore rules.'))}
+}
+
 async function loadServices(){
   if(!can('servicesManage') || !db) return;
 
