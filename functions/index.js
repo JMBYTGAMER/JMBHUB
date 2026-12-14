@@ -57,7 +57,7 @@ async function requireActiveAccount(auth){
    getAuth().getUser(auth.uid),
    db.collection('accountBlocks').doc(auth.uid).get()
   ]);
-  if(account.disabled||block.exists)throw new HttpsError('permission-denied','This JMB HUB account is blocked. Contact the site owner.');
+  if(account.disabled||(block.exists&&!primaryOwner(auth)))throw new HttpsError('permission-denied','This JMB HUB account is blocked. Contact the site owner.');
  }catch(error){
   if(error instanceof HttpsError)throw error;
   throw new HttpsError('unauthenticated','This account is no longer available. Please sign in again.');
