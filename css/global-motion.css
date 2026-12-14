@@ -1,9 +1,9 @@
 /* JMB HUB — lightweight universal motion layer */
 :root{--jmb-motion-cyan:#32dfff;--jmb-motion-blue:#477cff;--jmb-motion-violet:#a56bff}
-html{background:#070b19}
-body{position:relative;isolation:isolate}
-body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,rgba(27,211,255,.13),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(126,91,255,.15),transparent 36%),radial-gradient(ellipse at 52% 100%,rgba(13,126,255,.10),transparent 42%),linear-gradient(135deg,#070b19 0%,#0a1025 48%,#090b1b 100%);background-size:140% 140%;animation:jmbAtmosphere 24s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.19;background-image:linear-gradient(rgba(93,190,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(93,190,255,.12) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);animation:jmbGridDrift 38s linear infinite}
+html{position:relative;isolation:isolate;background:#070b19}
+body{position:relative;background:transparent!important}
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,rgba(27,211,255,.13),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(126,91,255,.15),transparent 36%),radial-gradient(ellipse at 52% 100%,rgba(13,126,255,.10),transparent 42%),linear-gradient(135deg,#070b19 0%,#0a1025 48%,#090b1b 100%);background-size:140% 140%;animation:jmbAtmosphere 24s ease-in-out infinite alternate}
+html::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.19;background-image:linear-gradient(rgba(93,190,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(93,190,255,.12) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);animation:jmbGridDrift 38s linear infinite}
 @keyframes jmbAtmosphere{0%{background-position:0% 20%}100%{background-position:100% 80%}}
 @keyframes jmbGridDrift{to{transform:translate3d(54px,54px,0)}}
 .jmb-motion-squares{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
