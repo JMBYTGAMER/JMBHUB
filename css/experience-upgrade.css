@@ -24,3 +24,7 @@ input:focus,select:focus,textarea:focus,.tool-input:focus,.tool-area:focus{borde
 @media(max-width:700px){html{scroll-padding-top:74px}.card,.glass,.feature-card,.service-card,.tool-card,.tool-panel,.workspace-card{border-radius:18px}.tool-workspace,.tool-panel,.workspace-card{padding:clamp(14px,4vw,20px)}.tool-workspace .actions>*{flex:1 1 auto}#jmbBackTop{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(hover:none){.card:hover,.feature-card:hover,.service-card:hover,.tool-card:hover,.workspace-card:hover,.game-card:hover,.security-tool-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.jmb-reveal{opacity:1;transform:none}}
+
+
+/* Keep the homepage welcome area visible immediately; reveal effects are for below-fold content only. */
+#main-content > .jmb-live-hub{opacity:1!important;transform:none!important}
