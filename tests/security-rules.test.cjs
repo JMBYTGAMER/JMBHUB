@@ -260,3 +260,66 @@ test('ordinary users cannot assign staff roles', async () => {
     uid:'another-user',role:'admin',permissions:{adminConsole:true}
   }));
 });
+
+
+test('published broadcasts are public, but only authorized staff can publish them', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(),'announcements/public-notice'),{
+      title:'Public update',message:'JMB HUB update',type:'info',
+      audience:'all',status:'published',createdBy:'owner',createdAt:serverTimestamp()
+    });
+    await setDoc(doc(context.firestore(),'announcements/private-draft'),{
+      title:'Draft',message:'Not published',type:'info',
+      audience:'all',status:'draft',createdBy:'owner',createdAt:serverTimestamp()
+    });
+  });
+  const visitor=env.unauthenticatedContext().firestore();
+  await assertSucceeds(getDoc(doc(visitor,'announcements/public-notice')));
+  await assertFails(getDoc(doc(visitor,'announcements/private-draft')));
+  const member=userDb('broadcast-member','broadcast@example.com');
+  await assertFails(setDoc(doc(member,'announcements/forged'),{
+    title:'Fake',message:'Not allowed',type:'info',audience:'all',
+    status:'published',createdBy:'broadcast-member',createdAt:serverTimestamp()
+  }));
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await assertSucceeds(setDoc(doc(owner,'announcements/owner-broadcast'),{
+    title:'Owner update',message:'Official notice',type:'update',audience:'all',
+    status:'published',createdBy:'site-owner',createdAt:serverTimestamp()
+  }));
+});
+
+test('staff can send private notifications only to the target user inbox', async () => {
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await assertSucceeds(setDoc(doc(owner,'staffRoles/notifier'),{
+    uid:'notifier',role:'admin',
+    permissions:{adminConsole:true,notificationsManage:true},
+    updatedBy:'site-owner',updatedAt:serverTimestamp()
+  }));
+  const notifier=userDb('notifier','notifier@example.com');
+  const recipient=userDb('notice-recipient','recipient@example.com');
+  const stranger=userDb('notice-stranger','stranger@example.com');
+  await assertSucceeds(setDoc(doc(notifier,'userNotifications/notice-recipient/items/welcome'),{
+    uid:'notice-recipient',title:'Welcome',message:'Welcome to JMB HUB',
+    type:'info',status:'unread',createdAt:serverTimestamp(),fromEmail:'admin@example.com'
+  }));
+  await assertSucceeds(getDoc(doc(recipient,'userNotifications/notice-recipient/items/welcome')));
+  await assertFails(getDoc(doc(stranger,'userNotifications/notice-recipient/items/welcome')));
+  await assertFails(getDoc(doc(notifier,'userNotifications/notice-recipient/items/welcome')));
+  await assertSucceeds(updateDoc(doc(recipient,'userNotifications/notice-recipient/items/welcome'),{
+    status:'read',readAt:serverTimestamp()
+  }));
+});
+
+test('global site content is public read-only for ordinary users', async () => {
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await assertSucceeds(setDoc(doc(owner,'settings/siteContent'),{
+    enabled:true,title:'Maintenance notice',message:'Tools are being updated.',
+    tone:'warning',updatedBy:'site-owner',updatedAt:serverTimestamp()
+  }));
+  const member=userDb('content-member','content@example.com');
+  await assertSucceeds(getDoc(doc(member,'settings/siteContent')));
+  await assertFails(setDoc(doc(member,'settings/siteContent'),{
+    enabled:false,title:'Fake',message:'Fake message',tone:'info',
+    updatedBy:'content-member',updatedAt:serverTimestamp()
+  }));
+});
