@@ -6,34 +6,70 @@ service cloud.firestore {
         && !exists(/databases/$(database)/documents/accountBlocks/$(request.auth.uid));
     }
 
-    // Privileged access requires an authenticated, verified email identity.
-    function owner() {
-      return signedIn()
+    // The primary owner is never locked out by an account-block record.
+    function primaryOwner() {
+      return request.auth != null
         && request.auth.token.email == 'jobinmathewbiju@gmail.com'
         && request.auth.token.get('email_verified', false) == true;
     }
 
-    function admin() {
+    function staffRolePath(uid) {
+      return /databases/$(database)/documents/staffRoles/$(uid);
+    }
+
+    function owner() {
+      return primaryOwner()
+        || (signedIn()
+          && request.auth.token.get('email_verified', false) == true
+          && exists(staffRolePath(request.auth.uid))
+          && get(staffRolePath(request.auth.uid)).data.get('role', '') in ['owner', 'co-owner']);
+    }
+
+    function staffPermission(permission) {
       return signedIn()
         && request.auth.token.get('email_verified', false) == true
-        && (
-          request.auth.token.get('admin', false) == true
-          || request.auth.token.get('role', '') == 'admin'
-          || owner()
-        );
+        && exists(staffRolePath(request.auth.uid))
+        && get(staffRolePath(request.auth.uid)).data.get('permissions', {}).get(permission, false) == true;
+    }
+
+    function admin() {
+      return owner()
+        || (signedIn()
+          && request.auth.token.get('email_verified', false) == true
+          && (request.auth.token.get('admin', false) == true
+            || request.auth.token.get('role', '') == 'admin'
+            || staffPermission('adminConsole')));
     }
 
     match /settings/portal {
       allow read: if signedIn();
-      allow write: if owner();
+      allow write: if owner() || staffPermission('servicesManage');
     }
 
     match /settings/telemetry {
-      allow read, write: if owner();
+      allow read, write: if owner() || staffPermission('securityManage');
+    }
+
+    match /settings/birthdayAnnouncement {
+      allow read: if true;
+      allow write: if owner() || staffPermission('birthdayManage');
     }
 
     match /settings/{docId} {
       allow read, write: if false;
+    }
+
+    match /staffRoles/{uid} {
+      // Users may read their own role; only an owner can assign or change roles.
+      allow read: if owner() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if owner()
+        && uid != request.auth.uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role in [
+          'owner', 'co-owner', 'admin', 'junior-admin', 'sub-admin',
+          'manager', 'senior-staff', 'it-staff', 'staff', 'junior-staff',
+          'trial-staff', 'member'
+        ];
     }
 
     match /logs/{logId} {
@@ -56,7 +92,7 @@ service cloud.firestore {
         && (!('route' in request.resource.data) || (request.resource.data.route is string && request.resource.data.route.size() <= 80))
         && (!('meta' in request.resource.data) || (request.resource.data.meta is string && request.resource.data.meta.size() <= 80))
         && request.resource.data.createdAt == request.time;
-      allow read: if admin();
+      allow read: if admin() || staffPermission('logsRead');
       allow update, delete: if owner();
     }
 
@@ -81,7 +117,7 @@ service cloud.firestore {
     }
 
     match /profiles/{uid} {
-      allow read: if admin() || (signedIn() && request.auth.uid == uid);
+      allow read: if admin() || staffPermission('usersRead') || (signedIn() && request.auth.uid == uid);
       allow create: if signedIn()
         && request.auth.uid == uid
         && validProfile(request.resource.data, uid);
@@ -117,8 +153,8 @@ service cloud.firestore {
         && request.resource.data.replies.size() == 0
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update, delete: if admin();
+      allow read: if admin() || staffPermission('ticketsRead') || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if admin() || staffPermission('ticketsManage');
     }
 
     match /suggestions/{suggestionId} {
@@ -132,8 +168,8 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 500
         && request.resource.data.status == 'new'
         && request.resource.data.createdAt == request.time;
-      allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if admin();
+      allow read: if admin() || staffPermission('suggestionsRead') || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if admin() || staffPermission('suggestionsManage');
       allow delete: if owner();
     }
 
