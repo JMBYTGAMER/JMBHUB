@@ -1,0 +1,64 @@
+/* JMB HUB notification center — lightweight, accessible and responsive */
+.jmb-notification-shell{display:inline-flex;align-items:center;position:relative;z-index:10001;margin:0 6px}
+.jmb-notification-in-header{flex:0 0 auto}
+.jmb-notification-floating{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:10001}
+.jmb-notification-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 13px;border:1px solid rgba(164,181,255,.2);border-radius:14px;background:linear-gradient(135deg,rgba(33,42,77,.94),rgba(10,17,37,.94));color:#f5f7ff;font:800 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:border-color .18s,transform .18s,box-shadow .18s}
+.jmb-notification-bell:hover{border-color:rgba(77,215,255,.48);box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 20px rgba(67,166,255,.1);transform:translateY(-1px)}
+.jmb-notification-bell>span:first-child{font-size:19px;color:#8de7ff;line-height:1}
+.jmb-notification-bell-label{white-space:nowrap}
+.jmb-notification-count{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:linear-gradient(130deg,#ff668f,#ff9a68);color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 13px rgba(255,102,143,.25)}
+.jmb-notification-count[hidden],.jmb-notification-panel[hidden],.jmb-notification-toast[hidden]{display:none!important}
+.jmb-notification-panel{position:fixed;top:calc(72px + env(safe-area-inset-top));right:16px;z-index:10002;display:flex;flex-direction:column;width:min(430px,calc(100vw - 24px));max-height:min(74vh,690px);overflow:hidden;border:1px solid rgba(157,178,255,.2);border-radius:22px;background:linear-gradient(155deg,rgba(18,26,53,.985),rgba(7,12,28,.99));color:#f5f7ff;box-shadow:0 26px 85px rgba(0,0,0,.52),inset 0 1px rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:jmbNoticeEnter .2s ease-out both}
+.jmb-notification-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:18px 18px 14px;border-bottom:1px solid rgba(174,188,255,.12);background:radial-gradient(ellipse at 100% 0,rgba(0,196,255,.13),transparent 60%)}
+.jmb-notification-panel-head>div{display:grid;gap:4px}
+.jmb-notification-eyebrow{color:#8be8ff;font-size:9px;font-weight:950;letter-spacing:2px}
+.jmb-notification-panel-head b{font-size:20px;letter-spacing:-.6px}
+.jmb-notification-panel-head small{color:#a6b1cf;font-size:11px}
+.jmb-notification-close{width:32px;height:32px;flex:0 0 auto;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.05);color:#fff;font-size:20px;cursor:pointer}
+.jmb-notification-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(174,188,255,.09);color:#aab5d0;font-size:10px}
+.jmb-notification-toolbar button,.jmb-notification-item-action button{border:0;background:transparent;color:#82e6ff;font:800 10px system-ui,sans-serif;cursor:pointer;padding:5px}
+.jmb-notification-list{overflow:auto;overscroll-behavior:contain;padding:10px;display:grid;gap:8px}
+.jmb-notification-item{display:flex;gap:11px;padding:13px;border:1px solid rgba(162,177,232,.11);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));transition:border-color .18s,background .18s}
+.jmb-notification-item.is-unread{border-color:rgba(69,205,255,.28);background:linear-gradient(145deg,rgba(35,102,145,.16),rgba(125,86,224,.08))}
+.jmb-notification-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:12px;background:rgba(92,126,255,.15);color:#9da8ff;font-size:17px;font-weight:950}
+.jmb-notification-icon.type-success{background:rgba(35,209,151,.13);color:#55e4b0}
+.jmb-notification-icon.type-warning{background:rgba(255,177,66,.13);color:#ffc56d}
+.jmb-notification-icon.type-update{background:rgba(67,205,255,.13);color:#68e2ff}
+.jmb-notification-icon.type-event{background:rgba(186,113,255,.15);color:#d0a2ff}
+.jmb-notification-content{min-width:0;flex:1}
+.jmb-notification-content>b{display:block;color:#fff;font-size:13px;line-height:1.35}
+.jmb-notification-content p{margin:5px 0 7px;color:#bdc7df;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.jmb-notification-content small{color:#8592b2;font-size:9px}
+.jmb-notification-item-action{display:flex;justify-content:flex-end;margin-top:4px}
+.jmb-notification-read{color:#8b98b4;font-size:10px}
+.jmb-notification-empty{display:grid;place-items:center;gap:6px;min-height:160px;padding:24px;text-align:center;color:#9eabc7}
+.jmb-notification-empty>span{font-size:25px;color:#8be8ff}
+.jmb-notification-empty>b{color:#f4f6ff;font-size:13px}
+.jmb-notification-empty p{max-width:245px;margin:0;font-size:11px;line-height:1.6}
+.jmb-notification-toast{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;z-index:10003;display:flex;align-items:flex-start;gap:11px;width:min(390px,calc(100vw - 24px));padding:14px;border:1px solid rgba(61,207,255,.46);border-radius:17px;background:linear-gradient(130deg,rgba(9,83,131,.98),rgba(20,31,74,.98) 65%,rgba(30,21,74,.98));color:#fff;box-shadow:0 20px 65px rgba(0,0,0,.42),0 0 25px rgba(0,189,255,.15);animation:jmbNoticeEnter .24s ease-out both}
+.jmb-notification-toast-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.1);font-size:17px}
+.jmb-notification-toast-copy{min-width:0;flex:1;display:grid;gap:3px}
+.jmb-notification-toast-copy small{color:#8deaff;font-size:8px;font-weight:950;letter-spacing:1.1px}
+.jmb-notification-toast-copy b{font-size:13px}
+.jmb-notification-toast-copy p{margin:0;color:#d4e3f6;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.jmb-notification-toast-actions{display:flex;align-items:center;gap:4px}
+.jmb-notification-toast-actions button{border:1px solid rgba(255,255,255,.16);border-radius:9px;background:rgba(255,255,255,.1);color:#fff;padding:7px 9px;font-size:10px;font-weight:850;cursor:pointer}
+.jmb-notification-toast-actions button:last-child{border:0;background:transparent;font-size:18px}
+.jmb-global-site-notice{position:relative;z-index:10000;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px clamp(14px,3vw,30px);border-bottom:1px solid rgba(137,191,255,.2);background:linear-gradient(100deg,rgba(24,54,111,.98),rgba(12,76,104,.98));color:#f5faff;box-shadow:0 8px 26px rgba(0,0,0,.2)}
+.jmb-global-site-notice.tone-success{background:linear-gradient(100deg,rgba(12,91,76,.98),rgba(12,67,76,.98))}
+.jmb-global-site-notice.tone-warning{background:linear-gradient(100deg,rgba(111,66,16,.98),rgba(103,42,58,.98))}
+.jmb-global-site-notice>div{min-width:0;display:grid;gap:3px}
+.jmb-global-site-notice b{font-size:12px}
+.jmb-global-site-notice p{margin:0;color:rgba(245,250,255,.85);font-size:11px;line-height:1.5}
+.jmb-global-site-notice>button{flex:0 0 auto;width:30px;height:30px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:rgba(255,255,255,.09);color:#fff;font-size:19px;cursor:pointer}
+.jmb-notification-bell:focus-visible,.jmb-notification-close:focus-visible,.jmb-notification-panel button:focus-visible,.jmb-notification-toast button:focus-visible,.jmb-global-site-notice button:focus-visible{outline:2px solid #77e7ff;outline-offset:3px}
+@keyframes jmbNoticeEnter{from{opacity:0;transform:translateY(-8px) scale(.99)}to{opacity:1;transform:none}}
+@media(max-width:700px){
+ .jmb-notification-shell{margin:0 3px}
+ .jmb-notification-in-header .jmb-notification-bell{width:42px;min-width:42px;padding:0}
+ .jmb-notification-bell-label{display:none}
+ .jmb-notification-panel{top:calc(62px + env(safe-area-inset-top));right:8px;width:calc(100vw - 16px);max-height:76vh;border-radius:19px}
+ .jmb-notification-toast{top:calc(10px + env(safe-area-inset-top));left:8px;right:8px;width:auto}
+ .jmb-global-site-notice{padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){.jmb-notification-panel,.jmb-notification-toast{animation:none!important;transition:none!important}}
