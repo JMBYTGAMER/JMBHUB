@@ -140,6 +140,9 @@ function bindUI(){
     $('#notificationRecipientWrap')?.classList.toggle('hide',$('#notificationAudience').value!=='user');
   });
   $('#notificationRecipientWrap')?.classList.add('hide');
+  const personalOption=$('#notificationAudience option[value="user"]');
+  if(personalOption)personalOption.disabled=!can('usersRead');
+  document.querySelector('.admin-site-content')?.classList.toggle('hide',!can('contentManage'));
   $('#saveSiteContent')?.addEventListener('click',saveSiteContent);
   $('#refreshAnnouncements')?.addEventListener('click',loadAdminAnnouncements);
   loadSiteContent();
