@@ -1,6 +1,6 @@
 import {auth,app,backendReady,db} from './firebase.js';
 import {onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js';
-import {doc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
+import {doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
 import {APP_CONFIG} from '../config/app-config.js';
 import {$,setText} from './ui.js';
 
@@ -23,8 +23,19 @@ async function applyUser(u){
   const configuredOwnerEmail=String(APP_CONFIG.OWNER_EMAIL||'').trim().toLowerCase();
   const emailMatchesOwner=Boolean(actualEmail&&configuredOwnerEmail&&actualEmail===configuredOwnerEmail);
   const verified=Boolean(u.emailVerified||claims.email_verified===true);
-  const owner=emailMatchesOwner&&verified;
-  const admin=verified&&Boolean(claims.admin===true||claims.role==='admin'||owner);
+  let roleRecord={};
+  if(db&&verified){
+    try{
+      const roleSnap=await getDoc(doc(db,'staffRoles',u.uid));
+      if(roleSnap.exists())roleRecord=roleSnap.data()||{};
+    }catch(error){
+      console.warn('[JMBHUB] Staff role lookup unavailable.',error?.code||error?.message||error);
+    }
+  }
+  const role=String(roleRecord.role||claims.role||(emailMatchesOwner?'owner':claims.admin===true?'admin':'member'));
+  const permissions=roleRecord.permissions&&typeof roleRecord.permissions==='object'?roleRecord.permissions:{};
+  const owner=(emailMatchesOwner&&verified)||(verified&&['owner','co-owner'].includes(role));
+  const admin=verified&&Boolean(owner||claims.admin===true||claims.role==='admin'||permissions.adminConsole===true);
 
   setText('userName',u.displayName||u.email?.split('@')[0]||'JMB User');
   setText('userEmail',u.email||'');
@@ -45,7 +56,7 @@ async function applyUser(u){
     },{merge:true}).catch(()=>{});
   }
 
-  return {...u,owner,admin,claims,emailMatchesOwner,emailVerified:verified,configuredOwnerEmail};
+  return {...u,owner,admin,role,permissions,claims,emailMatchesOwner,emailVerified:verified,configuredOwnerEmail};
 }
 
 export function guard(){
