@@ -1,0 +1,16 @@
+/* JMB HUB performance layer — keep visual effects cheap on phones */
+.bg-grid,.orb{pointer-events:none}
+@media(max-width:700px){
+  .bg-grid{position:absolute;inset:0;opacity:.12}
+  .orb{position:absolute;filter:none!important;opacity:.08!important;width:220px;height:220px}
+  .jmb-hub-banner,.jmb-hub-stat,.jmb-hub-quicklink,.feature-card,
+  .topnav,.jmb-mobile-menu,.jmb-drawer-backdrop{
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important
+  }
+  .jmb-hub-quicklink,.feature-card{box-shadow:0 5px 16px rgba(0,0,0,.12)!important}
+  .jmb-hub-quicklink:hover,.feature-card:hover{transform:none!important;box-shadow:0 5px 16px rgba(0,0,0,.12)!important}
+  *,*::before,*::after{scroll-behavior:auto}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
