@@ -12,7 +12,8 @@ async function applyUser(u){
     try{
       const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js');
       const status=(await httpsCallable(getFunctions(app,'asia-south1'),'getMyAccountStatus')({})).data||{};
-      if(status.disabled===true){await signOut(auth);location.replace('login.html?blocked=1');return null;}
+      const primaryOwnerSession=Boolean(u.emailVerified&&String(u.email||'').trim().toLowerCase()===String(APP_CONFIG.OWNER_EMAIL||'').trim().toLowerCase());
+      if(status.disabled===true&&!primaryOwnerSession){await signOut(auth);location.replace('login.html?blocked=1');return null;}
     }catch(error){console.warn('[JMBHUB] Account status check unavailable.',error?.code||error?.message||error)}
   }
   let claims={};
