@@ -433,3 +433,10 @@
 @media (min-width:701px){
   #jmbSoundToggle.jmb-sound-toggle{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:50%!important}
 }
+
+
+/* JMB HUB animated aurora background — all portal pages */
+.app-body{background-size:170% 170%;animation:jmbPortalAurora 38s ease-in-out infinite alternate}
+@keyframes jmbPortalAurora{0%{background-position:0% 0%}50%{background-position:100% 38%}100%{background-position:18% 100%}}
+@media(max-width:700px){.app-body{animation-duration:52s;background-size:145% 145%}}
+@media(prefers-reduced-motion:reduce){.app-body{animation:none!important}}
