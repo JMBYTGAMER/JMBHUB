@@ -42,7 +42,7 @@ service cloud.firestore {
     }
 
     match /settings/portal {
-      allow read: if signedIn();
+      allow read: if signedIn() || owner();
       allow write: if owner() || staffPermission('servicesManage');
     }
 
