@@ -173,25 +173,57 @@ function particles(){
 async function applyMaintenance(){
   if(!db||window.__jmbMaintenanceActive)return;
   try{
+    let bypass=false;
     if(auth){
       await auth.authStateReady?.();
       const current=auth.currentUser;
       if(current){
-        const claims=(await current.getIdTokenResult()).claims||{};
+        let claims={};
+        try{claims=(await current.getIdTokenResult()).claims||{}}catch{}
         const verified=Boolean(current.emailVerified);
-        if(verified&&(current.email?.toLowerCase()==='jobinmathewbiju@gmail.com'||claims.admin===true||claims.role==='admin'))return;
+        let staff={};
+        if(verified){
+          try{
+            const roleSnap=await getDoc(doc(db,'staffRoles',current.uid));
+            if(roleSnap.exists())staff=roleSnap.data()||{};
+          }catch(error){
+            console.info('[JMBHUB] Staff maintenance access lookup unavailable.',error?.code||error?.message||error);
+          }
+        }
+        bypass=verified&&(
+          String(current.email||'').toLowerCase()==='jobinmathewbiju@gmail.com'||
+          claims.admin===true||claims.role==='admin'||
+          ['owner','co-owner'].includes(staff.role)||
+          staff.permissions?.adminConsole===true
+        );
+        if(bypass)return;
       }
     }
     const snap=await getDoc(doc(db,'settings','portal'));
-    const m=snap.exists()?snap.data().maintenance:null;
-    if(!m?.enabled)return;
+    const portal=snap.exists()?snap.data():{};
+    const full=portal.maintenance;
+    const page=currentPage();
+    const serviceByPage={
+      'games.html':'games','among-us.html':'games','geometry-dash.html':'games','arcade-plus.html':'games',
+      'jmb-area.html':'area','essential-tools.html':'area','dev-toolbox.html':'area',
+      'security-lab.html':'area','jmb-guard.html':'area','seo.html':'area',
+      'minecraft.html':'minecraft','ai.html':'ai','calls.html':'calls','support.html':'support'
+    };
+    const key=serviceByPage[page];
+    const section=key?portal.services?.[key]:null;
+    const sectionPaused=Boolean(section?.enabled===false);
+    if(!full?.enabled&&!sectionPaused)return;
     if(window.__jmbMaintenanceActive)return;
     window.__jmbMaintenanceActive=true;
+    const title=full?.enabled?'We’ll be right back':'This section is under maintenance';
+    const message=(full?.enabled?full.message:section?.message)||
+      (full?.enabled?'JMBHUB is temporarily in full maintenance mode. Please check back soon.':'This JMB HUB section is temporarily unavailable. Please check back soon.');
     const box=document.createElement('div');
     box.className='jmb-maintenance-screen';
     box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','JMB HUB maintenance');
-    box.innerHTML='<div class="jmb-maintenance-card" tabindex="-1"><div class="jmb-maintenance-icon">🛠️</div><div class="eyebrow">JMBHUB MAINTENANCE</div><h1>We’ll be right back</h1><p></p><div class="jmb-maintenance-bar"><span></span></div><small>The portal is temporarily paused while maintenance is in progress.</small></div>';
-    box.querySelector('p').textContent=m.message||'JMBHUB is temporarily in full maintenance mode. Please check back soon.';
+    box.innerHTML='<div class="jmb-maintenance-card" tabindex="-1"><div class="jmb-maintenance-icon">🛠️</div><div class="eyebrow">JMB HUB SERVICE STATUS</div><h1></h1><p></p><div class="jmb-maintenance-bar"><span></span></div><small>The portal remains available; this section is paused while work is in progress.</small></div>';
+    box.querySelector('h1').textContent=title;
+    box.querySelector('p').textContent=message;
     document.body.append(box);document.body.classList.add('jmb-maintenance-active');
     [...document.body.children].forEach(el=>{if(el!==box){el.inert=true;el.setAttribute('aria-hidden','true')}});
   }catch(error){console.warn('[JMBHUB] Maintenance check unavailable:',error?.code||error?.message||error)}
