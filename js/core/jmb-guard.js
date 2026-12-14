@@ -34,7 +34,7 @@ const checks=[
     const missing=keys.filter(key=>typeof FIREBASE_CONFIG?.[key]!=='string'||!FIREBASE_CONFIG[key].trim());
     return result(missing.length?'fail':'pass',missing.length?'Required Firebase settings are missing: '+missing.join(', '):'Required Firebase web configuration fields are present.',missing.length?'Check the public Firebase web-app configuration.':'This only checks that configuration values exist; it does not verify database permissions.');
   }},
-  {id:'appcheck',name:'Firebase App Check',run(){
+  {id:'firebase-sdk',name:'Firebase SDK initialization',run(){\n    return result(backendReady?'pass':'fail',backendReady?'The Firebase web app initialized with the required public configuration.':'Firebase could not initialize because required configuration is unavailable.',backendReady?'Continue monitoring authentication and database requests.':'Check the Firebase web-app configuration before using account features.');\n  }},\n  {id:'appcheck',name:'Firebase App Check',run(){
     if(!String(FIREBASE_CONFIG?.appCheckSiteKey||'').trim())return result('warn','App Check is not configured in this website build.','Register the site in Firebase App Check, add its public site key, then test and enable enforcement in Firebase Console.');
     if(!appCheck)return result('fail','A site key exists, but the App Check client did not initialize.','Review the reCAPTCHA Enterprise provider configuration and browser console.');
     return result('info','App Check client initialized.','Confirm enforcement is enabled for Firestore, Storage and other supported Firebase services in Firebase Console. Initialization alone does not prove enforcement.');
@@ -58,7 +58,7 @@ const checks=[
   }},
   {id:'runtime',name:'Page runtime errors',run(){
     const count=runtimeErrors.length;
-    return result(count?'warn':'pass',count?count+' JavaScript error or rejected promise event(s) were captured.':'No JavaScript error events have been captured during this page session.',count?runtimeErrors.slice(0,3).join(' · '):'Keep the browser console clear and test important account flows.');
+    return result(count?'warn':'pass',count?count+' JavaScript error or rejected promise event(s) were captured.':'No JavaScript error events have been captured since this monitor started.',count?runtimeErrors.slice(0,3).join(' · '):'Keep the browser console clear and test important account flows.');
   }},
   {id:'csp',name:'Content Security Policy events',run(){
     const count=policyViolations.length;
