@@ -5,63 +5,101 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080a18">
 <meta name="robots" content="noindex,follow">
+<meta name="description" content="The page you requested could not be found on JMB HUB. Return home or contact support.">
 <title>404 — Page Not Found | JMB HUB</title>
 <link rel="icon" href="/assets/icons/favicon.png" type="image/png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="/css/style.css">
 <style>
 *{box-sizing:border-box}
-body{min-height:100svh;display:grid;grid-template-rows:1fr auto;overflow-x:hidden}
-.error-wrap{width:min(900px,calc(100% - 32px));margin:auto;padding:48px 0;display:grid;place-items:center}
-.error-card{width:100%;position:relative;overflow:hidden;padding:clamp(24px,5vw,52px);border:1px solid rgba(160,150,255,.22);border-radius:28px;background:linear-gradient(145deg,rgba(22,27,54,.96),rgba(8,12,27,.96));box-shadow:0 28px 90px rgba(0,0,0,.35);text-align:center}
-.error-code{font-size:clamp(76px,17vw,150px);font-weight:1000;letter-spacing:-.09em;line-height:.95;margin:12px 0;background:linear-gradient(100deg,#b49cff,#63dcff);color:transparent;background-clip:text;-webkit-background-clip:text}
-.error-icon{width:76px;height:76px;margin:auto;display:grid;place-items:center;border-radius:24px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);font-size:36px}
-.error-card h1{font-size:clamp(25px,5vw,38px);letter-spacing:-1.2px;margin:16px 0 8px}
-.error-card p{max-width:620px;margin:0 auto;color:#a9b0c7;line-height:1.75}
-.error-path{display:block;max-width:100%;overflow-wrap:anywhere;margin:20px auto;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.2);color:#c9c2ff;font:13px/1.5 ui-monospace,monospace}
-.error-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 28px}
-.error-actions .btn{min-width:150px}
-.help-panel{max-width:650px;margin:0 auto;padding:18px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:rgba(255,255,255,.025);text-align:left}
-.help-panel h2{font-size:16px;margin:0 0 8px}
-.help-panel p{font-size:13px;margin:0 0 12px}
-.help-links{display:flex;gap:14px;flex-wrap:wrap}
-.help-links a{color:#c5baff;font-weight:800;text-decoration:none}
-.help-links a:hover{text-decoration:underline}
+:root{color-scheme:dark}
+body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
+.error-top{width:min(1120px,calc(100% - 36px));margin:0 auto;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.error-brand{display:inline-flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-weight:900;letter-spacing:.02em}
+.error-brand img{width:42px;height:42px;object-fit:contain;border-radius:13px}
+.error-brand small{display:block;color:var(--muted,#a9b0c7);font-size:10px;letter-spacing:.2em;margin-top:2px}
+.top-home{color:#c9c2ff;text-decoration:none;font-size:13px;font-weight:800;padding:10px 14px;border:1px solid rgba(185,170,255,.2);border-radius:999px}
+.top-home:hover{background:rgba(140,115,255,.12)}
+.error-wrap{width:min(1040px,calc(100% - 32px));margin:auto;flex:1;display:grid;place-items:center;padding:24px 0 54px}
+.error-card{width:100%;position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,5vw,58px);border:1px solid rgba(160,150,255,.22);border-radius:32px;background:linear-gradient(145deg,rgba(22,27,54,.96),rgba(8,12,27,.97));box-shadow:0 28px 90px rgba(0,0,0,.35);text-align:center}
+.error-card:before,.error-card:after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(2px)}
+.error-card:before{width:310px;height:310px;left:-170px;top:-180px;background:radial-gradient(circle,rgba(121,83,255,.22),transparent 70%)}
+.error-card:after{width:340px;height:340px;right:-180px;bottom:-220px;background:radial-gradient(circle,rgba(40,184,255,.17),transparent 70%)}
+.error-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(230px,.9fr);align-items:center;gap:clamp(20px,4vw,48px);text-align:left}
+.error-copy{min-width:0}
+.error-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(160,150,255,.2);border-radius:999px;background:rgba(130,105,255,.09);color:#cfc5ff;font-size:11px;font-weight:900;letter-spacing:.13em}
+.error-pill span{width:7px;height:7px;border-radius:50%;background:#a68cff;box-shadow:0 0 14px #a68cff}
+.error-code{font-size:clamp(82px,15vw,154px);font-weight:1000;letter-spacing:-.1em;line-height:.88;margin:22px 0 18px;background:linear-gradient(105deg,#b49cff 8%,#76cfff 85%);color:transparent;background-clip:text;-webkit-background-clip:text}
+.error-card h1{font-size:clamp(27px,4vw,42px);letter-spacing:-1.4px;line-height:1.12;margin:0 0 13px}
+.error-card p{color:#a9b0c7;line-height:1.75;margin:0}
+.error-path{display:block;max-width:100%;overflow-wrap:anywhere;margin:20px 0 0;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:13px;background:rgba(0,0,0,.22);color:#c9c2ff;font:12px/1.55 ui-monospace,monospace}
+.error-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.error-actions .btn{min-width:158px;justify-content:center}
+.illustration{min-height:280px;display:grid;place-items:center;position:relative}
+.planet{width:min(260px,68vw);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,rgba(185,159,255,.32),rgba(77,69,150,.12) 43%,rgba(20,30,66,.2) 68%);border:1px solid rgba(180,165,255,.24);box-shadow:inset -20px -22px 55px rgba(0,0,0,.32),0 0 75px rgba(103,95,255,.13)}
+.planet:before{content:"";position:absolute;inset:14%;border:1px dashed rgba(174,194,255,.24);border-radius:50%;transform:rotate(-25deg) scaleY(.45)}
+.planet-core{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(174,148,255,.25),rgba(65,174,255,.14));border:1px solid rgba(201,190,255,.32);box-shadow:0 15px 45px rgba(0,0,0,.25);font-size:44px;transform:rotate(-9deg)}
+.orbit{position:absolute;width:112%;height:34%;border:1px solid rgba(112,194,255,.48);border-radius:50%;transform:rotate(-27deg)}
+.orbit:after{content:"";position:absolute;width:12px;height:12px;right:11%;top:12%;border-radius:50%;background:#8be0ff;box-shadow:0 0 18px #8be0ff}
+.float-tag{position:absolute;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(15,20,43,.9);color:#d9d5ff;font-size:11px;font-weight:900;box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.float-tag.one{top:12%;right:0}.float-tag.two{bottom:12%;left:0}
+.help-panel{margin-top:34px;padding:20px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(255,255,255,.035);text-align:left}
+.help-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.help-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(124,92,255,.15);font-size:19px}
+.help-panel h2{font-size:16px;margin:0}
+.help-panel p{font-size:13px;margin:0 0 14px}
+.help-links{display:flex;gap:10px;flex-wrap:wrap}
+.help-links a{display:inline-flex;align-items:center;gap:7px;color:#c9c0ff;text-decoration:none;font-size:12px;font-weight:850;padding:9px 12px;border:1px solid rgba(185,170,255,.15);border-radius:11px;background:rgba(130,105,255,.06)}
+.help-links a:hover{background:rgba(130,105,255,.15);border-color:rgba(185,170,255,.3)}
+.help-note{font-size:11px!important;color:#818aa7!important;margin:12px 0 0!important}
 .error-foot{padding:18px;text-align:center;color:#858da8;font-size:12px}
-@media(max-width:520px){.error-wrap{padding:22px 0}.error-card{border-radius:22px}.error-actions{display:grid;grid-template-columns:1fr}.error-actions .btn{width:100%}.help-links{display:grid;gap:10px}}
+a:focus-visible{outline:3px solid #77d8ff;outline-offset:4px}
+@media(max-width:720px){.error-layout{grid-template-columns:1fr;text-align:center}.error-copy{text-align:center}.error-path{text-align:left}.error-actions{justify-content:center}.illustration{min-height:210px;order:-1}.planet{width:190px}.planet-core{width:76px;height:76px;font-size:34px}.float-tag.one{right:10%}.float-tag.two{left:10%}.help-panel{text-align:left}}
+@media(max-width:520px){.error-top{padding:16px 0}.error-brand img{width:36px;height:36px}.error-wrap{padding:12px 0 30px}.error-card{border-radius:24px;padding:22px 18px}.error-code{font-size:clamp(76px,23vw,112px);margin:18px 0 12px}.error-actions{display:grid;grid-template-columns:1fr}.error-actions .btn{width:100%}.help-panel{padding:15px}.help-links{display:grid}.help-links a{width:100%}}
+@media(prefers-reduced-motion:no-preference){.planet{animation:floaty 7s ease-in-out infinite}@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="bg-grid" aria-hidden="true"></div><div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div>
+<header class="error-top">
+<a class="error-brand" href="/" aria-label="JMB HUB home"><img src="/assets/jmbhub-logo.png" width="42" height="42" alt=""><span>JMB HUB<small>YOUR DIGITAL HOME BASE</small></span></a>
+<a class="top-home" href="/">Home <span aria-hidden="true">↗</span></a>
+</header>
 <main class="error-wrap">
 <section class="error-card" aria-labelledby="error-title">
-<div class="error-icon" aria-hidden="true">🧭</div>
-<div class="eyebrow" style="justify-content:center;margin-top:20px">JMB HUB • PAGE NOT FOUND</div>
+<div class="error-layout">
+<div class="error-copy">
+<div class="error-pill"><span aria-hidden="true"></span> JMB HUB · PAGE NOT FOUND</div>
 <div class="error-code" aria-hidden="true">404</div>
-<h1 id="error-title">Oops! We couldn’t find that page.</h1>
-<p>The address may be mistyped, the page may have moved, or the link may be outdated. This is a JMB HUB page-not-found response — not proof that something is wrong with your device.</p>
+<h1 id="error-title">Looks like this page went off the map.</h1>
+<p>The address may be mistyped, the page may have moved, or the link may be outdated. Let’s get you back on track.</p>
 <code class="error-path" id="requestedPath">Requested address: /</code>
 <div class="error-actions">
 <a class="btn btn-primary" href="/">← Go to JMB HUB</a>
 <a class="btn btn-ghost" href="/pages/about.html">About JMB HUB</a>
 </div>
+</div>
+<div class="illustration" aria-hidden="true">
+<div class="planet"><div class="orbit"></div><div class="planet-core">🧭</div></div>
+<span class="float-tag one">Lost in space?</span><span class="float-tag two">Let’s find your way</span>
+</div>
+</div>
 <div class="help-panel">
-<h2>Still can’t open the page?</h2>
-<p>First check the address and try the Home link. If the problem continues, open a support ticket and tell us what you were trying to access. We can investigate whether it is a broken JMB HUB link or a site-side issue.</p>
+<div class="help-head"><span class="help-icon" aria-hidden="true">🎫</span><h2>Is something on JMB HUB not working?</h2></div>
+<p>If the correct page still won’t open, tell us what you clicked and what you expected to see. Our support team can investigate whether it’s a broken link or a website-side issue.</p>
 <div class="help-links">
 <a href="/pages/login.html?next=support.html">🎫 Open a support ticket</a>
 <a href="/pages/manual.html">📘 Help &amp; tutorials</a>
-<a href="https://github.com/JMBYTGAMER/JMBHUB/issues/new" target="_blank" rel="noopener noreferrer">↗ Report a website bug on GitHub</a>
+<a href="https://github.com/JMBYTGAMER/JMBHUB/issues/new" target="_blank" rel="noopener noreferrer">↗ Report a bug on GitHub</a>
 </div>
-<p style="margin-top:12px;font-size:11px">Support tickets require you to sign in. If you cannot sign in, use the GitHub bug-report link.</p>
+<p class="help-note">Support tickets require sign-in. If you can’t sign in, use the GitHub bug-report link. Never include passwords or private account details in a report.</p>
 </div>
 </section>
 </main>
 <footer class="error-foot">© <span id="year"></span> JMB HUB · Built for the community</footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-const path=location.pathname+location.search;
-document.getElementById('requestedPath').textContent='Requested address: '+path;
+document.getElementById('requestedPath').textContent='Requested address: '+location.pathname+location.search;
 </script>
 </body>
 </html>
