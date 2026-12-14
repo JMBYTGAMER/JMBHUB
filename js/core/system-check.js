@@ -101,7 +101,7 @@ const note = document.getElementById('jmb-load-note');
 const enter = document.getElementById('jmb-load-enter');
 
 function dismiss() {
-  window.scrollTo({top:0,left:0,behavior:reducedMotion?'auto':'instant'});
+  window.scrollTo({top:0,left:0,behavior:'auto'});
   overlay.classList.add('jmb-hide');
   document.documentElement.style.overflow = '';
   window.setTimeout(() => overlay.remove(), 480);
