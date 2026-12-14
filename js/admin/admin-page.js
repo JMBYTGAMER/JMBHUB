@@ -514,14 +514,8 @@ async function loadUsers(){
       rows.innerHTML='<tr><td colspan="6" class="empty">No portal profiles yet. Users appear here after they sign in.</td></tr>';
       return;
     }
-    rows.innerHTML=users.map(x=>`<tr>
-      <td data-label="Email">${esc(x.email||'—')}</td>
-      <td data-label="Name">${esc(x.displayName||'—')}</td>
-      <td data-label="Verified">${x.emailVerified?'✓':'—'}</td>
-      <td data-label="Last sign-in">${esc(x.lastSignInAt?new Date(x.lastSignInAt).toLocaleString():'—')}</td>
-      <td data-label="Role"><span class="pill">${x.uid===user.uid?'Owner':'Member'}</span></td>
-      <td data-label="Status"><span class="pill">Unknown</span><span class="pill">Server account controls unavailable</span></td>
-    </tr>`).join('');
+    renderUsers(users);
+    return;
   }catch(e){
     rows.innerHTML=`<tr><td colspan="6" class="empty">Could not load the account directory: ${errorText(e)}</td></tr>`;
     setText('#userCount','—');
