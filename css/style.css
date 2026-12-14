@@ -31,3 +31,10 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 @media(max-width:850px){.hero{padding-top:52px;padding-bottom:60px}.section{padding:60px 0}.hero-card{transform:none}.hero-card:hover{transform:translateY(-3px)}}
 @media(max-width:560px){.topbar{height:68px}.topnav{gap:2px}.topnav a{padding:8px 9px;font-size:13px}.brand-mark{width:40px;height:40px}h1{line-height:1.04;text-wrap:balance}.hero{padding-top:38px}.hero-actions{align-items:stretch}.hero-actions .btn{flex:1;padding:12px 13px}.trust-row{gap:10px}.section{padding:48px 0}.feature-card{min-height:unset}.cta-card{padding:24px 20px}.footer{padding-bottom:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* JMB HUB animated aurora background — homepage */
+body{background-size:170% 170%;animation:jmbGlobalAurora 34s ease-in-out infinite alternate}
+@keyframes jmbGlobalAurora{0%{background-position:0% 0%}50%{background-position:100% 45%}100%{background-position:15% 100%}}
+@media(max-width:700px){body{animation-duration:48s;background-size:145% 145%}}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}}
