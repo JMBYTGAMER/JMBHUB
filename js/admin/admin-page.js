@@ -136,6 +136,10 @@ function bindUI(){
   $('#saveBirthdayAnnouncement')?.addEventListener('click', saveBirthdayAnnouncement);
   $('#giveCoins')?.addEventListener('click', giveCoins);
   $('#sendAdminNotification')?.addEventListener('click',sendAdminNotification);
+  $('#notificationAudience')?.addEventListener('change',()=>{
+    $('#notificationRecipientWrap')?.classList.toggle('hide',$('#notificationAudience').value!=='user');
+  });
+  $('#notificationRecipientWrap')?.classList.add('hide');
   $('#saveSiteContent')?.addEventListener('click',saveSiteContent);
   $('#refreshAnnouncements')?.addEventListener('click',loadAdminAnnouncements);
   loadSiteContent();
@@ -144,7 +148,7 @@ function bindUI(){
   $$('.admin-tab').forEach(button => {
     button.addEventListener('click', async () => {
       const tab = button.dataset.tab;
-      const required={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage'}[tab];
+      const required={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage',notifications:'notificationsManage'}[tab];
       if(!owner&&(!required||!can(required))){
         toast('Your assigned JMB HUB role does not have permission for this section.');
         return;
@@ -571,7 +575,7 @@ async function setRole(uid,role){
     if(['owner','co-owner'].includes(role)){
       Object.keys(PERMISSION_LABELS).forEach(key=>selectedPermissions[key]=true);
     }else{
-      $('.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
+      $( '.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
       if(!Object.keys(selectedPermissions).length)Object.assign(selectedPermissions,ROLE_PERMISSIONS[role]||{});
     }
     await setDoc(doc(db,'staffRoles',uid),{
