@@ -1,0 +1,23 @@
+/* JMB HUB — lightweight universal motion layer */
+:root{--jmb-motion-cyan:#32dfff;--jmb-motion-blue:#477cff;--jmb-motion-violet:#a56bff}
+html{background:#070b19}
+body{position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,rgba(27,211,255,.13),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(126,91,255,.15),transparent 36%),radial-gradient(ellipse at 52% 100%,rgba(13,126,255,.10),transparent 42%),linear-gradient(135deg,#070b19 0%,#0a1025 48%,#090b1b 100%);background-size:140% 140%;animation:jmbAtmosphere 24s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.19;background-image:linear-gradient(rgba(93,190,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(93,190,255,.12) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);animation:jmbGridDrift 38s linear infinite}
+@keyframes jmbAtmosphere{0%{background-position:0% 20%}100%{background-position:100% 80%}}
+@keyframes jmbGridDrift{to{transform:translate3d(54px,54px,0)}}
+.jmb-motion-squares{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+.jmb-motion-square{position:absolute;bottom:-100px;width:var(--s,24px);height:var(--s,24px);left:var(--x,50%);border:1px solid rgba(79,210,255,.24);border-radius:7px;background:linear-gradient(135deg,rgba(58,193,255,.045),rgba(137,94,255,.04));box-shadow:0 0 22px rgba(40,173,255,.08);animation:jmbSquareRise var(--d,28s) linear infinite;animation-delay:var(--delay,0s);transform:rotate(0deg)}
+.jmb-motion-square:nth-child(2n){border-color:rgba(166,119,255,.25);border-radius:12px}
+@keyframes jmbSquareRise{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.7}85%{opacity:.45}100%{transform:translate3d(var(--drift,35px),-115vh,0) rotate(220deg);opacity:0}}
+#jmbPointerParticles{position:fixed;inset:0;width:100%;height:100%;z-index:9998;pointer-events:none}
+@media(hover:none),(pointer:coarse){#jmbPointerParticles{display:none}}
+/* Polished hover feedback without shifting layout */
+a,button,[role=button],.btn{transition:filter .2s ease,box-shadow .2s ease,border-color .2s ease}
+@media(hover:hover){a:hover,button:hover,[role=button]:hover,.btn:hover{filter:brightness(1.08)}}
+.error-code{position:relative;display:inline-block;color:#eafaff!important;font-weight:950!important;letter-spacing:.055em;text-shadow:0 0 8px rgba(51,220,255,.95),0 0 22px rgba(30,166,255,.9),0 0 48px rgba(33,112,255,.72),0 0 90px rgba(106,74,255,.38);animation:jmbErrorGlow 2.8s ease-in-out infinite}
+.error-code::after{content:"";position:absolute;inset:12% -8%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,rgba(32,174,255,.25),transparent 68%);filter:blur(15px);animation:jmbErrorPulse 2.1s ease-in-out infinite}
+@keyframes jmbErrorGlow{0%,100%{filter:brightness(1);text-shadow:0 0 8px #32dfff,0 0 24px #238bff,0 0 55px rgba(57,111,255,.7)}50%{filter:brightness(1.45);text-shadow:0 0 12px #fff,0 0 30px #32dfff,0 0 72px #247dff,0 0 105px rgba(131,74,255,.55)}}
+@keyframes jmbErrorPulse{50%{transform:scale(1.18);opacity:.65}}
+/* Accessible, light-motion defaults */
+@media(prefers-reduced-motion:reduce){body::before,body::after,.jmb-motion-square,.error-code,.error-code::after{animation:none!important}#jmbPointerParticles{display:none!important}*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
