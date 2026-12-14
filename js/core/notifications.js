@@ -37,7 +37,7 @@ function buildUI(){
   uiReady=true;
   const shell=document.createElement('div');
   shell.className='jmb-notification-shell';
-  shell.innerHTML='<button class="jmb-notification-bell" id="jmbNotificationBell" type="button" aria-expanded="false" aria-controls="jmbNotificationPanel" aria-label="Notifications"><span aria-hidden="true">♢</span><span class="jmb-notification-bell-label">Notifications</span><span class="jmb-notification-count" id="jmbNotificationCount" hidden>0</span></button>';
+  shell.innerHTML='<button class="jmb-notification-bell" id="jmbNotificationBell" type="button" aria-expanded="false" aria-controls="jmbNotificationPanel" aria-label="Notifications"><span aria-hidden="true">🔔</span><span class="jmb-notification-bell-label">Notifications</span><span class="jmb-notification-count" id="jmbNotificationCount" hidden>0</span></button>';
   const host=document.querySelector('.portal-top-actions,.topnav,.topbar');
   if(host){
     shell.classList.add('jmb-notification-in-header');
@@ -211,12 +211,12 @@ function subscribeBroadcasts(){
       seenBroadcasts.add(unseen.id);persistSeen();showToast(unseen,'broadcast');
     }else if(firstBroadcast&&unseen){
       // Show one latest unseen broadcast once on this browser/device.
-      const last=localStorage.getItem('jmbhub.broadcast-last-seen.'+(currentUid||'visitor'));
+      let last='';try{last=localStorage.getItem('jmbhub.broadcast-last-seen.'+(currentUid||'visitor'))||''}catch{}
       if(last&&last!==unseen.id){seenBroadcasts.add(unseen.id);persistSeen();showToast(unseen,'broadcast')}
       else if(!last&&unseen.createdAt&&Date.now()-timestamp(unseen.createdAt)<7*86400000){
         seenBroadcasts.add(unseen.id);persistSeen();showToast(unseen,'broadcast');
       }
-      if(unseen.id)localStorage.setItem('jmbhub.broadcast-last-seen.'+(currentUid||'visitor'),unseen.id);
+      if(unseen.id){try{localStorage.setItem('jmbhub.broadcast-last-seen.'+(currentUid||'visitor'),unseen.id)}catch{}}
     }
     firstBroadcast=false;render();
   },error=>console.warn('[JMBHUB] Broadcast listener unavailable.',error?.code||error?.message||error));
@@ -252,7 +252,7 @@ async function loadGlobalSiteContent(){
     if(data.enabled!==true||!String(data.message||'').trim())return;
     const version=timestamp(data.updatedAt)||String(data.message).length;
     const dismissKey='jmbhub.site-content-dismissed.'+version;
-    if(sessionStorage.getItem(dismissKey)==='1')return;
+    try{if(sessionStorage.getItem(dismissKey)==='1')return}catch{}
     const banner=document.createElement('aside');
     banner.className='jmb-global-site-notice tone-'+(['success','warning'].includes(data.tone)?data.tone:'info');
     banner.setAttribute('role','status');
