@@ -8,6 +8,20 @@
  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});addEventListener('resize',update,{passive:true});update();
  const selector='main section,.page > .card,.page > .grid,.page > .dashboard-hero,.page > .quick-grid,.feature-card,.service-card,.tool-card,.security-tool-card,.game-card,.workspace-card,.dashboard-panel,.call-panel,.admin-card';
  const targets=[...document.querySelectorAll(selector)].filter(el=>!el.closest('[hidden],[aria-hidden="true"],.jmb-mobile-menu')&&!el.matches('form,input,textarea,select,button'));
- if(!reduce&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('jmb-visible');observer.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});targets.forEach((el,i)=>{el.classList.add('jmb-reveal');if(i%4)el.dataset.jmbDelay=String(i%4);observer.observe(el)})}
+ if(!reduce&&'IntersectionObserver'in window){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+   if(entry.isIntersecting){entry.target.classList.add('jmb-visible');observer.unobserve(entry.target)}
+  }),{threshold:.08,rootMargin:'0px 0px -35px 0px'});
+  targets.forEach((el,i)=>{
+   const rect=el.getBoundingClientRect();
+   const visibleAtStartup=rect.top<innerHeight&&rect.bottom>0;
+   const homepageHero=el.matches('#main-content > .jmb-live-hub');
+   // Never hide content that should already be visible when the page opens.
+   if(visibleAtStartup||homepageHero){el.classList.add('jmb-visible');return}
+   el.classList.add('jmb-reveal');
+   if(i%4)el.dataset.jmbDelay=String(i%4);
+   observer.observe(el);
+  });
+ }
  const back=document.createElement('button');back.id='jmbBackTop';back.type='button';back.textContent='↑';back.setAttribute('aria-label','Back to top');back.title='Back to top';back.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));document.body.append(back);
 })();
