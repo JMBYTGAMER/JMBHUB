@@ -104,11 +104,11 @@ async function init(){
 
   setText('#adminRole', ROLE_LABELS[user.role] || (owner ? 'Owner' : 'Admin'));
   const tabPermissions={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage',notifications:'notificationsManage'};
-  $('.admin-tab').forEach(el=>{
+  $( '.admin-tab').forEach(el=>{
     const permission=tabPermissions[el.dataset.tab];
     el.classList.toggle('hide',!owner&&(!permission||!can(permission)));
   });
-  $('[data-owner-tab]').forEach(el=>el.classList.toggle('hide',!owner&&!can(el.dataset.tab==='services'?'servicesManage':el.dataset.tab==='security'?'securityManage':'birthdayManage')));
+  $( '[data-owner-tab]').forEach(el=>el.classList.toggle('hide',!owner&&!can(el.dataset.tab==='services'?'servicesManage':el.dataset.tab==='security'?'securityManage':'birthdayManage')));
 
   bindUI();
   await Promise.allSettled([
