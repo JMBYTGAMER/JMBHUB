@@ -9,8 +9,47 @@ setGlobalOptions({region:'asia-south1',maxInstances:10});
 initializeApp();
 const db=getFirestore();
 
-function owner(auth){return auth?.token?.email_verified===true && auth?.token?.email?.toLowerCase()==='jobinmathewbiju@gmail.com'}
-function admin(auth){return auth?.token?.email_verified===true && (owner(auth)||auth?.token?.admin===true||auth?.token?.role==='admin')}
+const STAFF_ROLE_PERMISSIONS={
+ owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
+ 'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
+ admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true},
+ 'junior-admin':{adminConsole:true,ticketsRead:true,suggestionsRead:true,logsRead:true},
+ 'sub-admin':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true},
+ manager:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true},
+ 'senior-staff':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true},
+ 'it-staff':{adminConsole:true,logsRead:true},
+ staff:{adminConsole:true,ticketsRead:true},
+ 'junior-staff':{adminConsole:true,ticketsRead:true},
+ 'trial-staff':{adminConsole:true,ticketsRead:true},
+ member:{}
+};
+function primaryOwner(auth){
+ return auth?.token?.email_verified===true
+  && String(auth?.token?.email||'').toLowerCase()==='jobinmathewbiju@gmail.com';
+}
+async function staffRole(auth){
+ if(!auth?.uid)return {};
+ try{
+  const snap=await db.collection('staffRoles').doc(auth.uid).get();
+  return snap.exists?snap.data()||{}:{};
+ }catch(error){
+  logger.warn('JMB HUB staff role lookup failed',{uid:auth.uid,code:error?.code||''});
+  return {};
+ }
+}
+async function owner(auth){
+ if(primaryOwner(auth))return true;
+ if(auth?.token?.email_verified!==true)return false;
+ const record=await staffRole(auth);
+ return ['owner','co-owner'].includes(record.role);
+}
+async function admin(auth){
+ if(auth?.token?.email_verified!==true)return false;
+ if(await owner(auth))return true;
+ if(auth?.token?.admin===true||auth?.token?.role==='admin')return true;
+ const record=await staffRole(auth);
+ return record.permissions?.adminConsole===true;
+}
 async function requireActiveAccount(auth){
  if(!auth?.uid)throw new HttpsError('unauthenticated','Please sign in first.');
  try{
@@ -25,17 +64,17 @@ async function requireActiveAccount(auth){
  }
 }
 async function requireAdmin(auth){
- if(!admin(auth))throw new HttpsError('permission-denied','Admin access required.');
+ if(!await admin(auth))throw new HttpsError('permission-denied','Admin access required.');
  await requireActiveAccount(auth);
 }
 async function requireOwner(auth){
- if(!owner(auth))throw new HttpsError('permission-denied','Owner access required.');
+ if(!await owner(auth))throw new HttpsError('permission-denied','Owner access required.');
  await requireActiveAccount(auth);
 }
 async function requireAuth(auth){
  await requireActiveAccount(auth);
  const portal=await db.collection('settings').doc('portal').get();
- if(portal.exists&&portal.data()?.maintenance?.enabled===true&&!admin(auth))throw new HttpsError('unavailable','JMBHUB is in full maintenance mode. Please try again later.');
+ if(portal.exists&&portal.data()?.maintenance?.enabled===true&&!await admin(auth))throw new HttpsError('unavailable','JMBHUB is in full maintenance mode. Please try again later.');
 }
 function cleanCoins(n){return Math.round(Number(n)*100000000)/100000000}
 function walletRef(uid){return db.collection('wallets').doc(uid)}
@@ -52,17 +91,23 @@ exports.listUsers=onCall(async request=>{
 });
 
 exports.setUserRole=onCall(async request=>{
- await requireOwner(request.auth);
- const uid=String(request.data?.uid||'');
+ if(!primaryOwner(request.auth))throw new HttpsError('permission-denied','Only the primary owner can assign JMB HUB roles.');
+ const uid=String(request.data?.uid||'').trim();
  const role=String(request.data?.role||'member');
- if(!uid||!['member','admin'].includes(role))throw new HttpsError('invalid-argument','Invalid user or role.');
- if(uid===request.auth.uid&&role!=='admin')throw new HttpsError('failed-precondition','The owner account cannot be downgraded here.');
- const user=await getAuth().getUser(uid);
- const claims={...(user.customClaims||{})};
- if(role==='admin'){claims.admin=true;claims.role='admin'}else{delete claims.admin;claims.role='member'}
+ if(!uid||!Object.prototype.hasOwnProperty.call(STAFF_ROLE_PERMISSIONS,role))throw new HttpsError('invalid-argument','Invalid user or role.');
+ if(uid===request.auth.uid)throw new HttpsError('failed-precondition','The primary owner role is protected.');
+ let target;
+ try{target=await getAuth().getUser(uid)}catch{throw new HttpsError('not-found','That account was not found.');}
+ if(String(target.email||'').toLowerCase()==='jobinmathewbiju@gmail.com')throw new HttpsError('failed-precondition','The primary owner account is protected.');
+ await db.collection('staffRoles').doc(uid).set({
+  uid,email:target.email||'',displayName:target.displayName||'',role,
+  permissions:STAFF_ROLE_PERMISSIONS[role],updatedBy:request.auth.uid,updatedAt:FieldValue.serverTimestamp()
+ },{merge:true});
+ const claims={...(target.customClaims||{}),role};
+ if(role==='admin')claims.admin=true;else delete claims.admin;
  await getAuth().setCustomUserClaims(uid,claims);
  await getAuth().revokeRefreshTokens(uid);
- return {ok:true,uid,role};
+ return {ok:true,uid,role,permissions:STAFF_ROLE_PERMISSIONS[role]};
 });
 
 exports.getMyAccountStatus=onCall(async request=>{
