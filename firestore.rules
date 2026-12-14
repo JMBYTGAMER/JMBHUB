@@ -38,6 +38,8 @@ service cloud.firestore {
       return owner()
         || (signedIn()
           && request.auth.token.get('email_verified', false) == true
+          // Once a staffRoles record exists, its granular permissions override legacy claims.
+          && !exists(staffRolePath(request.auth.uid))
           && (request.auth.token.get('admin', false) == true
             || request.auth.token.get('role', '') == 'admin'));
     }
