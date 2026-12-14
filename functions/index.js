@@ -10,9 +10,9 @@ initializeApp();
 const db=getFirestore();
 
 const STAFF_ROLE_PERMISSIONS={
- owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
- 'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
- admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true},
+ owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true,notificationsManage:true,contentManage:true},
+ 'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true,notificationsManage:true,contentManage:true},
+ admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true,notificationsManage:true},
  'junior-admin':{adminConsole:true,ticketsRead:true,suggestionsRead:true,logsRead:true},
  'sub-admin':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true},
  manager:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true},
@@ -130,7 +130,7 @@ exports.getMyAccountStatus=onCall(async request=>{
    getAuth().getUser(request.auth.uid),
    db.collection('accountBlocks').doc(request.auth.uid).get()
   ]);
-  return {disabled:account.disabled===true||block.exists,emailVerified:account.emailVerified===true};
+  return {disabled:account.disabled===true||(block.exists&&!primaryOwner(request.auth)),emailVerified:account.emailVerified===true};
  }catch{throw new HttpsError('unauthenticated','This account is no longer available.');}
 });
 
