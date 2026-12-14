@@ -33,9 +33,14 @@ async function applyUser(u){
     }
   }
   const role=String(roleRecord.role||claims.role||(emailMatchesOwner?'owner':claims.admin===true?'admin':'member'));
-  const permissions=roleRecord.permissions&&typeof roleRecord.permissions==='object'?roleRecord.permissions:{};
   const hasStaffRole=Object.keys(roleRecord).length>0;
   const legacyAdmin=!hasStaffRole&&Boolean(claims.admin===true||claims.role==='admin');
+  const storedPermissions=roleRecord.permissions&&typeof roleRecord.permissions==='object'?roleRecord.permissions:{};
+  const permissions=hasStaffRole?storedPermissions:(legacyAdmin?{
+    adminConsole:true,ticketsRead:true,ticketsManage:true,
+    suggestionsRead:true,suggestionsManage:true,logsRead:true,
+    coinsManage:true,notificationsManage:true
+  }:storedPermissions);
   const owner=(emailMatchesOwner&&verified)||(verified&&['owner','co-owner'].includes(role));
   const admin=verified&&Boolean(owner||legacyAdmin||permissions.adminConsole===true);
 
