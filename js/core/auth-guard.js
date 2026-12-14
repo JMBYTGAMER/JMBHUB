@@ -55,7 +55,7 @@ export function guard(){
   }
   return new Promise(resolve=>{
     onAuthStateChanged(auth,async u=>{
-      if(!u){location.href='login.html';return}
+      if(!u){const next=location.pathname.split('/').pop()+location.search+location.hash;location.href='login.html?next='+encodeURIComponent(next);return}
       const result=await applyUser(u);
       if(result)resolve(result);
     });
