@@ -136,7 +136,10 @@ function makeNav(){
 }
 function particles(){
   if(document.getElementById('jmbParticleCanvas'))return;
-  const c=document.createElement('canvas');c.id='jmbParticleCanvas';document.body.prepend(c);
+  const c=document.createElement('canvas');c.id='jmbParticleCanvas';c.setAttribute('aria-hidden','true');
+  /* Keep the animated scene fixed behind the page; never let the canvas occupy document flow. */
+  c.style.cssText='position:fixed!important;inset:0!important;z-index:0!important;display:block!important;width:100vw!important;height:100vh!important;max-width:none!important;pointer-events:none!important;contain:strict!important;';
+  document.body.prepend(c);
   const ctx=c.getContext('2d');let w=innerWidth,h=innerHeight,dpr=1,px=-9999,py=-9999,power=0,lastMove=0;const pts=[];
   function resize(){
     w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
