@@ -46,9 +46,9 @@ async function owner(auth){
 async function admin(auth){
  if(auth?.token?.email_verified!==true)return false;
  if(await owner(auth))return true;
- if(auth?.token?.admin===true||auth?.token?.role==='admin')return true;
  const record=await staffRole(auth);
- return record.permissions?.adminConsole===true;
+ if(Object.keys(record).length)return record.permissions?.adminConsole===true;
+ return auth?.token?.admin===true||auth?.token?.role==='admin';
 }
 async function requireActiveAccount(auth){
  if(!auth?.uid)throw new HttpsError('unauthenticated','Please sign in first.');
@@ -74,11 +74,13 @@ async function requireOwner(auth){
 async function requirePermission(auth,permission){
  await requireActiveAccount(auth);
  if(await owner(auth))return;
- if(auth?.token?.email_verified===true&&(auth?.token?.admin===true||auth?.token?.role==='admin'))return;
  const record=await staffRole(auth);
- if(record.permissions?.[permission]!==true){
+ if(Object.keys(record).length){
+  if(record.permissions?.[permission]===true)return;
   throw new HttpsError('permission-denied','Your JMB HUB role does not have this permission.');
  }
+ if(auth?.token?.email_verified===true&&(auth?.token?.admin===true||auth?.token?.role==='admin'))return;
+ throw new HttpsError('permission-denied','Your JMB HUB role does not have this permission.');
 }
 async function requireAuth(auth){
  await requireActiveAccount(auth);
@@ -112,8 +114,10 @@ exports.setUserRole=onCall(async request=>{
   uid,email:target.email||'',displayName:target.displayName||'',role,
   permissions:STAFF_ROLE_PERMISSIONS[role],updatedBy:request.auth.uid,updatedAt:FieldValue.serverTimestamp()
  },{merge:true});
- const claims={...(target.customClaims||{}),role};
- if(role==='admin')claims.admin=true;else delete claims.admin;
+ // New staff roles are enforced from Firestore permissions, not broad legacy admin claims.
+ const claims={...(target.customClaims||{})};
+ delete claims.admin;
+ delete claims.role;
  await getAuth().setCustomUserClaims(uid,claims);
  await getAuth().revokeRefreshTokens(uid);
  return {ok:true,uid,role,permissions:STAFF_ROLE_PERMISSIONS[role]};
