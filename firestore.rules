@@ -60,7 +60,18 @@ service cloud.firestore {
 
     match /settings/siteContent {
       allow read: if true;
-      allow write: if owner() || staffPermission('contentManage');
+      allow write: if (owner() || staffPermission('contentManage'))
+        && request.resource.data.keys().hasOnly([
+          'enabled', 'title', 'message', 'tone', 'updatedBy', 'updatedAt'
+        ])
+        && request.resource.data.enabled is bool
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.tone in ['info', 'success', 'warning']
+        && request.resource.data.updatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
     }
 
     match /settings/{docId} {
@@ -68,9 +79,27 @@ service cloud.firestore {
     }
 
     match /announcements/{noticeId} {
-      // Published site-wide messages are readable only by signed-in users.
-      allow read: if signedIn() && resource.data.status == 'published';
-      allow create, update, delete: if owner() || staffPermission('notificationsManage');
+      // These documents contain explicitly public announcement text only.
+      allow read: if resource.data.status == 'published';
+      allow create: if (owner() || staffPermission('notificationsManage'))
+        && request.resource.data.keys().hasAll([
+          'title', 'message', 'type', 'audience', 'status', 'createdBy', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'title', 'message', 'type', 'audience', 'status', 'createdBy', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 700
+        && request.resource.data.type in ['info', 'success', 'warning', 'update', 'event']
+        && request.resource.data.audience == 'all'
+        && request.resource.data.status == 'published'
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if owner();
     }
 
     match /userNotifications/{uid}/items/{noticeId} {
@@ -79,7 +108,18 @@ service cloud.firestore {
       allow create: if (owner() || staffPermission('notificationsManage'))
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasAll(['uid','title','message','type','status','createdAt'])
-        && request.resource.data.status == 'unread';
+        && request.resource.data.keys().hasOnly(['uid','title','message','type','status','createdAt','fromEmail'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 90
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 700
+        && request.resource.data.type in ['info', 'success', 'warning', 'update', 'event']
+        && request.resource.data.status == 'unread'
+        && request.resource.data.createdAt == request.time
+        && (!('fromEmail' in request.resource.data)
+          || (request.resource.data.fromEmail is string && request.resource.data.fromEmail.size() <= 254));
       allow update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','readAt'])
