@@ -104,11 +104,11 @@ async function init(){
 
   setText('#adminRole', ROLE_LABELS[user.role] || (owner ? 'Owner' : 'Admin'));
   const tabPermissions={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage',notifications:'notificationsManage'};
-  $( '.admin-tab').forEach(el=>{
+  document.querySelectorAll('.admin-tab').forEach(el=>{
     const permission=tabPermissions[el.dataset.tab];
     el.classList.toggle('hide',!owner&&(!permission||!can(permission)));
   });
-  $( '[data-owner-tab]').forEach(el=>el.classList.toggle('hide',!owner&&!can(el.dataset.tab==='services'?'servicesManage':el.dataset.tab==='security'?'securityManage':'birthdayManage')));
+  document.querySelectorAll('[data-owner-tab]').forEach(el=>el.classList.toggle('hide',!owner&&!can(el.dataset.tab==='services'?'servicesManage':el.dataset.tab==='security'?'securityManage':'birthdayManage')));
 
   bindUI();
   await Promise.allSettled([
@@ -575,7 +575,7 @@ async function setRole(uid,role){
     if(['owner','co-owner'].includes(role)){
       Object.keys(PERMISSION_LABELS).forEach(key=>selectedPermissions[key]=true);
     }else{
-      $( '.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
+      document.querySelectorAll('.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
       if(!Object.keys(selectedPermissions).length)Object.assign(selectedPermissions,ROLE_PERMISSIONS[role]||{});
     }
     await setDoc(doc(db,'staffRoles',uid),{
