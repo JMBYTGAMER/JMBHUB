@@ -19,3 +19,31 @@ body{margin:0;min-height:100svh;display:flex;flex-direction:column;overflow-x:hi
 .error-foot{padding:18px;text-align:center;color:#858da8;font-size:12px}.error-foot a{color:#bdb2ff;text-decoration:none}.error-foot a:hover{text-decoration:underline}
 @media(max-width:600px){.error-wrap{width:min(100% - 24px,520px);padding:16px 0}.error-card{padding:24px 17px;border-radius:22px}.error-icon{width:64px;height:64px;font-size:30px;border-radius:20px}.actions{display:grid;grid-template-columns:1fr;margin:20px 0}.btn{width:100%}.help-panel{padding:15px}.help-links{grid-template-columns:1fr;gap:9px}.error-path{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+
+/* JMB animated ambient universe — shared by branded error pages */
+body{position:relative;isolation:isolate;background-size:190% 190%;animation:jmbErrorAurora 26s ease-in-out infinite alternate}
+@keyframes jmbErrorAurora{0%{background-position:0% 0%}50%{background-position:100% 45%}100%{background-position:20% 100%}}
+.jmb-ambient-scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict}
+.ambient-orb{position:absolute;display:block;width:clamp(180px,32vw,440px);aspect-ratio:1;border-radius:50%;filter:blur(48px);opacity:.18;will-change:transform}
+.ambient-orb-one{left:-10%;top:8%;background:radial-gradient(circle,#8064ff 0%,rgba(128,100,255,.12) 48%,transparent 72%);animation:jmbOrbFloatOne 22s ease-in-out infinite alternate}
+.ambient-orb-two{right:-12%;top:32%;background:radial-gradient(circle,#32d8ed 0%,rgba(50,216,237,.12) 48%,transparent 72%);animation:jmbOrbFloatTwo 28s ease-in-out infinite alternate}
+.ambient-orb-three{left:35%;bottom:-28%;width:clamp(200px,38vw,520px);background:radial-gradient(circle,#9c66ff 0%,rgba(156,102,255,.1) 48%,transparent 72%);animation:jmbOrbFloatThree 30s ease-in-out infinite alternate}
+.ambient-ring{position:absolute;width:min(66vw,620px);aspect-ratio:1;border:1px solid rgba(157,173,255,.075);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-22deg) scaleY(.42)}
+.ambient-ring-one{animation:jmbRingDrift 38s linear infinite}
+.ambient-ring-two{width:min(88vw,850px);border-color:rgba(80,213,239,.05);transform:translate(-50%,-50%) rotate(35deg) scaleY(.5);animation:jmbRingDrift 52s linear infinite reverse}
+@keyframes jmbOrbFloatOne{to{transform:translate3d(18vw,12vh,0) scale(1.16)}}
+@keyframes jmbOrbFloatTwo{to{transform:translate3d(-16vw,-10vh,0) scale(1.12)}}
+@keyframes jmbOrbFloatThree{to{transform:translate3d(8vw,-14vh,0) scale(1.2)}}
+@keyframes jmbRingDrift{to{rotate:360deg}}
+.error-wrap,.error-foot{position:relative;z-index:1}
+.error-card{animation:jmbCardEnter .8s cubic-bezier(.2,.8,.2,1) both}
+.error-icon{animation:jmbCompassFloat 5s ease-in-out infinite}
+.error-code{text-shadow:0 0 48px rgba(142,121,255,.16);background-size:180% auto;animation:jmbCodeShimmer 8s ease-in-out infinite alternate}
+.error-card:before{background-size:200% 100%;animation:jmbTopLine 7s linear infinite}
+@keyframes jmbCardEnter{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes jmbCompassFloat{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(5deg)}}
+@keyframes jmbCodeShimmer{to{background-position:100% center}}
+@keyframes jmbTopLine{to{background-position:200% center}}
+@media(max-width:700px){.ambient-orb{filter:blur(30px);opacity:.13}.ambient-ring{opacity:.55}}
+@media(prefers-reduced-motion:reduce){body,.ambient-orb,.ambient-ring,.error-card,.error-icon,.error-code,.error-card:before{animation:none!important}.error-card{opacity:1;transform:none}}
