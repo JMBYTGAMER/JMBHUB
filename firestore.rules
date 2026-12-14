@@ -58,8 +58,34 @@ service cloud.firestore {
       allow write: if owner() || staffPermission('birthdayManage');
     }
 
+    match /settings/siteContent {
+      allow read: if true;
+      allow write: if owner() || staffPermission('contentManage');
+    }
+
     match /settings/{docId} {
       allow read, write: if false;
+    }
+
+    match /announcements/{noticeId} {
+      // Published site-wide messages are readable only by signed-in users.
+      allow read: if signedIn() && resource.data.status == 'published';
+      allow create, update, delete: if owner() || staffPermission('notificationsManage');
+    }
+
+    match /userNotifications/{uid}/items/{noticeId} {
+      // Personal notifications belong to one account only.
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if (owner() || staffPermission('notificationsManage'))
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasAll(['uid','title','message','type','status','createdAt'])
+        && request.resource.data.status == 'unread';
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','readAt'])
+        && request.resource.data.status == 'read'
+        && request.resource.data.readAt == request.time;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     match /staffRoles/{uid} {
