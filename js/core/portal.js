@@ -2,7 +2,7 @@ import './system-check.js?v=20261212-auto-enter-2';
 import {auth,db} from './firebase.js';
 import './experience.js?v=20261214-firstscreen-fix';
 import './coin-notifications.js';
-import './notifications.js?v=20261214-notify-center-1';
+import './notifications.js?v=20261214-notify-center-2';
 import './command-center.js?v=20261212-mobile-search-3';
 import {startGlobalCoin} from '../coin.js';
 import {onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js';
