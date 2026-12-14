@@ -12,6 +12,7 @@ document.querySelector('main.page')?.classList.add('admin-console-page');
 
 let user;
 let owner = false;
+let primaryOwner = false;
 let cachedLogs = [];
 let cachedServices = {};
 let functionsModule = null;
@@ -38,8 +39,24 @@ const ROLE_PERMISSIONS={
   member:{}
 };
 const can=permission=>Boolean(owner||user?.permissions?.[permission]===true);
+const PERMISSION_LABELS={
+ ticketsRead:'View support tickets',ticketsManage:'Reply and update tickets',
+ suggestionsRead:'View suggestions',suggestionsManage:'Review suggestions',
+ logsRead:'View activity and advanced logs',usersRead:'View account directory',
+ servicesManage:'Manage services and maintenance',securityManage:'Manage security settings',
+ coinsManage:'Manage JMB Coins and perks',birthdayManage:'Manage birthday settings',
+ adminConsole:'Open Admin Console'
+};
 function roleOptions(selected){
   return ROLE_KEYS.map(key=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+ROLE_LABELS[key]+'</option>').join('');
+}
+function renderPermissionControls(uid,role,stored={}){
+  if(['owner','co-owner'].includes(role))return '<small class="muted">Owner-level role: full access.</small>';
+  return '<details class="role-permissions"><summary>Customize permissions</summary><div class="role-permission-grid">'+
+    Object.entries(PERMISSION_LABELS).map(([key,label])=>{
+      const checked=Object.prototype.hasOwnProperty.call(stored,key)?stored[key]===true:ROLE_PERMISSIONS[role]?.[key]===true;
+      return '<label><input type="checkbox" data-role-permission="'+key+'" data-uid="'+esc(uid)+'" '+(checked?'checked':'')+'><span>'+label+'</span></label>';
+    }).join('')+'</div></details>';
 }
 
 function setHTML(selector, html){
@@ -62,6 +79,7 @@ function errorText(e){
 async function init(){
   user = await guard();
   owner = Boolean(user?.owner);
+  primaryOwner = Boolean(user?.emailMatchesOwner && user?.emailVerified);
 
   if(!user?.admin){
     if(user?.emailMatchesOwner&&!user?.emailVerified){
@@ -197,6 +215,7 @@ function bindBirthdayControls(){
 async function loadTickets(){
   const rows = $('#adminTicketRows');
   if(!rows) return;
+  if(!can('ticketsRead')){rows.innerHTML='<tr><td colspan="6" class="empty">Your role does not include ticket access.</td></tr>';return;}
 
   if(!backendReady || !db){
     rows.innerHTML = '<tr><td colspan="6" class="empty">Firebase is unavailable.</td></tr>';
@@ -317,6 +336,7 @@ function closeModal(){
 async function loadSuggestions(){
   const list = $('#suggestionRows');
   if(!list) return;
+  if(!can('suggestionsRead')){list.innerHTML='<div class="empty">Your role does not include suggestion access.</div>';return;}
 
   if(!backendReady || !db){
     list.innerHTML = '<div class="notice">Firebase is unavailable.</div>';
@@ -373,6 +393,7 @@ async function loadSuggestions(){
 }
 
 async function loadLogs(){
+  if(!can('logsRead')){setHTML('#logRows','<tr><td colspan="6" class="empty">Your role does not include log access.</td></tr>');return;}
   if(!backendReady || !db){
     setHTML('#logRows','<tr><td colspan="6" class="empty">Firebase is unavailable.</td></tr>');
     return;
@@ -524,7 +545,9 @@ async function attachStaffRoles(users){
     if(!item.uid||!db)return;
     try{
       const snap=await getDoc(doc(db,'staffRoles',item.uid));
-      item.staffRole=snap.exists()?snap.data().role:'';
+      const data=snap.exists()?snap.data():{};
+      item.staffRole=data.role||'';
+      item.staffPermissions=data.permissions&&typeof data.permissions==='object'?data.permissions:{};
     }catch(error){
       console.warn('[JMBHUB] Could not read a staff role.',error?.code||error?.message||error);
     }
@@ -543,7 +566,7 @@ function renderUsers(users){
     <td data-label="Name">${esc(x.displayName||'—')}</td>
     <td data-label="Verified">${x.emailVerified?'✓ Verified':'Not verified'}</td>
     <td data-label="Last sign-in">${esc(x.lastSignInAt?new Date(x.lastSignInAt).toLocaleString():'—')}</td>
-    <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'}</td>
+    <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':(primaryOwner?'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'+renderPermissionControls(x.uid,selectedRole,x.staffPermissions||{}):'<small class="muted">Role changes are primary-owner only.</small>')}</td>
     <td data-label="Status"><span class="pill ${blocked?'account-blocked':'account-active'}">${blocked?'⛔ Blocked':'● Active'}</span>
       ${self?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
     </td>
@@ -554,16 +577,24 @@ function renderUsers(users){
 }
 
 async function setRole(uid,role){
-  if(!owner||!db||uid===user.uid)return;
+  if(!primaryOwner||!db||uid===user.uid)return;
   if(!ROLE_PERMISSIONS[role]){toast('Choose a valid JMB HUB role.');return}
   const button=$$('.save-role-btn').find(el=>el.dataset.uid===uid);
   if(button){button.disabled=true;button.textContent='Saving…'}
   try{
+    if(!primaryOwner)throw new Error('Only the primary owner can change staff roles.');
     const profile=await getDoc(doc(db,'profiles',uid));
     const p=profile.exists()?profile.data():{};
+    const selectedPermissions={};
+    if(['owner','co-owner'].includes(role)){
+      Object.keys(PERMISSION_LABELS).forEach(key=>selectedPermissions[key]=true);
+    }else{
+      $('.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
+      if(!Object.keys(selectedPermissions).length)Object.assign(selectedPermissions,ROLE_PERMISSIONS[role]||{});
+    }
     await setDoc(doc(db,'staffRoles',uid),{
       uid,email:String(p.email||'').slice(0,254),displayName:String(p.displayName||'').slice(0,80),
-      role,permissions:ROLE_PERMISSIONS[role],updatedBy:user.uid,updatedAt:serverTimestamp()
+      role,permissions:selectedPermissions,updatedBy:user.uid,updatedAt:serverTimestamp()
     },{merge:true});
     toast((ROLE_LABELS[role]||role)+' role saved. Ask the user to refresh JMB HUB.','good');
     await loadUsers();
