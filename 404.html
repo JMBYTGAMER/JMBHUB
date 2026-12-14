@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a18">
+<meta name="robots" content="noindex,follow">
+<title>404 — Page Not Found | JMB HUB</title>
+<link rel="icon" href="/assets/icons/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+*{box-sizing:border-box}
+body{min-height:100svh;display:grid;grid-template-rows:1fr auto;overflow-x:hidden}
+.error-wrap{width:min(900px,calc(100% - 32px));margin:auto;padding:48px 0;display:grid;place-items:center}
+.error-card{width:100%;position:relative;overflow:hidden;padding:clamp(24px,5vw,52px);border:1px solid rgba(160,150,255,.22);border-radius:28px;background:linear-gradient(145deg,rgba(22,27,54,.96),rgba(8,12,27,.96));box-shadow:0 28px 90px rgba(0,0,0,.35);text-align:center}
+.error-code{font-size:clamp(76px,17vw,150px);font-weight:1000;letter-spacing:-.09em;line-height:.95;margin:12px 0;background:linear-gradient(100deg,#b49cff,#63dcff);color:transparent;background-clip:text;-webkit-background-clip:text}
+.error-icon{width:76px;height:76px;margin:auto;display:grid;place-items:center;border-radius:24px;background:rgba(124,92,255,.14);border:1px solid rgba(124,92,255,.3);font-size:36px}
+.error-card h1{font-size:clamp(25px,5vw,38px);letter-spacing:-1.2px;margin:16px 0 8px}
+.error-card p{max-width:620px;margin:0 auto;color:#a9b0c7;line-height:1.75}
+.error-path{display:block;max-width:100%;overflow-wrap:anywhere;margin:20px auto;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.2);color:#c9c2ff;font:13px/1.5 ui-monospace,monospace}
+.error-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0 28px}
+.error-actions .btn{min-width:150px}
+.help-panel{max-width:650px;margin:0 auto;padding:18px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:rgba(255,255,255,.025);text-align:left}
+.help-panel h2{font-size:16px;margin:0 0 8px}
+.help-panel p{font-size:13px;margin:0 0 12px}
+.help-links{display:flex;gap:14px;flex-wrap:wrap}
+.help-links a{color:#c5baff;font-weight:800;text-decoration:none}
+.help-links a:hover{text-decoration:underline}
+.error-foot{padding:18px;text-align:center;color:#858da8;font-size:12px}
+@media(max-width:520px){.error-wrap{padding:22px 0}.error-card{border-radius:22px}.error-actions{display:grid;grid-template-columns:1fr}.error-actions .btn{width:100%}.help-links{display:grid;gap:10px}}
+</style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div><div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div>
+<main class="error-wrap">
+<section class="error-card" aria-labelledby="error-title">
+<div class="error-icon" aria-hidden="true">🧭</div>
+<div class="eyebrow" style="justify-content:center;margin-top:20px">JMB HUB • PAGE NOT FOUND</div>
+<div class="error-code" aria-hidden="true">404</div>
+<h1 id="error-title">Oops! We couldn’t find that page.</h1>
+<p>The address may be mistyped, the page may have moved, or the link may be outdated. This is a JMB HUB page-not-found response — not proof that something is wrong with your device.</p>
+<code class="error-path" id="requestedPath">Requested address: /</code>
+<div class="error-actions">
+<a class="btn btn-primary" href="/">← Go to JMB HUB</a>
+<a class="btn btn-ghost" href="/pages/about.html">About JMB HUB</a>
+</div>
+<div class="help-panel">
+<h2>Still can’t open the page?</h2>
+<p>First check the address and try the Home link. If the problem continues, open a support ticket and tell us what you were trying to access. We can investigate whether it is a broken JMB HUB link or a site-side issue.</p>
+<div class="help-links">
+<a href="/pages/login.html?next=support.html">🎫 Open a support ticket</a>
+<a href="/pages/manual.html">📘 Help &amp; tutorials</a>
+<a href="https://github.com/JMBYTGAMER/JMBHUB/issues/new" target="_blank" rel="noopener noreferrer">↗ Report a website bug on GitHub</a>
+</div>
+<p style="margin-top:12px;font-size:11px">Support tickets require you to sign in. If you cannot sign in, use the GitHub bug-report link.</p>
+</div>
+</section>
+</main>
+<footer class="error-foot">© <span id="year"></span> JMB HUB · Built for the community</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+const path=location.pathname+location.search;
+document.getElementById('requestedPath').textContent='Requested address: '+path;
+</script>
+</body>
+</html>
