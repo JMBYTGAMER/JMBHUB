@@ -81,7 +81,7 @@ service cloud.firestore {
     match /announcements/{noticeId} {
       // These documents contain explicitly public announcement text only.
       allow read: if resource.data.status == 'published';
-      allow create: if (owner() || staffPermission('notificationsManage'))
+      allow create: if (owner() || admin() || staffPermission('notificationsManage'))
         && request.resource.data.keys().hasAll([
           'title', 'message', 'type', 'audience', 'status', 'createdBy', 'createdAt'
         ])
@@ -105,7 +105,7 @@ service cloud.firestore {
     match /userNotifications/{uid}/items/{noticeId} {
       // Personal notifications belong to one account only.
       allow read: if signedIn() && request.auth.uid == uid;
-      allow create: if (owner() || staffPermission('notificationsManage'))
+      allow create: if (owner() || admin() || staffPermission('notificationsManage'))
         && request.resource.data.uid == uid
         && request.resource.data.keys().hasAll(['uid','title','message','type','status','createdAt'])
         && request.resource.data.keys().hasOnly(['uid','title','message','type','status','createdAt','fromEmail'])
