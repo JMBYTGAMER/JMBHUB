@@ -209,3 +209,54 @@ test('blocked accounts cannot read protected Firestore documents', async () => {
     status:'new',createdAt:serverTimestamp()
   }));
 });
+
+
+test('primary owner cannot be locked out by an account-block record', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    await setDoc(doc(context.firestore(),'accountBlocks/site-owner'),{
+      uid:'site-owner',reason:'owner recovery test'
+    });
+    await setDoc(doc(context.firestore(),'settings/portal'),{
+      maintenance:{enabled:false}
+    });
+  });
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await assertSucceeds(getDoc(doc(owner,'settings/portal')));
+  await assertSucceeds(setDoc(doc(owner,'settings/portal'),{
+    maintenance:{enabled:false,message:'Owner recovery works'}
+  }));
+});
+
+test('staff role documents are owner-assigned and collection permissions stay granular', async () => {
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await env.withSecurityRulesDisabled(async context => {
+    const adminDb=context.firestore();
+    await setDoc(doc(adminDb,'tickets/role-ticket'),{
+      uid:'ticket-user',email:'ticket-user@example.com',subject:'Role test',
+      message:'Test ticket',status:'open',createdAt:serverTimestamp(),
+      updatedAt:serverTimestamp(),replies:[]
+    });
+    await setDoc(doc(adminDb,'logs/role-log'),{
+      uid:'ticket-user',event:'page_view',page:'dashboard.html',at:Date.now(),
+      mode:'normal',createdAt:serverTimestamp()
+    });
+  });
+  await assertSucceeds(setDoc(doc(owner,'staffRoles/limited-staff'),{
+    uid:'limited-staff',role:'junior-admin',
+    permissions:{adminConsole:true,ticketsRead:true,ticketsManage:false,logsRead:false},
+    updatedBy:'site-owner',updatedAt:serverTimestamp()
+  }));
+  const staff=userDb('limited-staff','limited@example.com');
+  await assertSucceeds(getDoc(doc(staff,'staffRoles/limited-staff')));
+  await assertSucceeds(getDocs(collection(staff,'tickets')));
+  await assertFails(getDocs(collection(staff,'logs')));
+  await assertFails(updateDoc(doc(staff,'tickets/role-ticket'),{status:'closed'}));
+  await assertFails(setDoc(doc(staff,'settings/portal'),{maintenance:{enabled:true}}));
+});
+
+test('ordinary users cannot assign staff roles', async () => {
+  const member=userDb('ordinary-member','ordinary@example.com');
+  await assertFails(setDoc(doc(member,'staffRoles/another-user'),{
+    uid:'another-user',role:'admin',permissions:{adminConsole:true}
+  }));
+});
