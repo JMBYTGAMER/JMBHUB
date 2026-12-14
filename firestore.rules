@@ -261,7 +261,10 @@ service cloud.firestore {
     }
 
     match /globalChat/{messageId} {
-      allow read: if signedIn();
+      // The Admin Console can pause Global Chat reads without deleting history.
+      allow read: if signedIn()
+        && (!exists(/databases/$(database)/documents/settings/portal)
+          || get(/databases/$(database)/documents/settings/portal).data.get('services', {}).get('globalChat', {}).get('enabled', true) == true);
       allow create, update: if false;
       allow delete: if admin();
     }
