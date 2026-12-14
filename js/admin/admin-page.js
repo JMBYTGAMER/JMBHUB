@@ -16,6 +16,32 @@ let cachedLogs = [];
 let cachedServices = {};
 let functionsModule = null;
 
+const ROLE_LABELS = {
+  owner:'Owner','co-owner':'Co-owner',admin:'Administrator',
+  'junior-admin':'Junior Admin','sub-admin':'Sub-admin',manager:'Manager',
+  'senior-staff':'Senior Staff','it-staff':'IT Staff',staff:'Staff',
+  'junior-staff':'Junior Staff','trial-staff':'Trial Staff',member:'Member'
+};
+const ROLE_KEYS=Object.keys(ROLE_LABELS);
+const ROLE_PERMISSIONS={
+  owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
+  'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
+  admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true},
+  'junior-admin':{adminConsole:true,ticketsRead:true,suggestionsRead:true,logsRead:true},
+  'sub-admin':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true},
+  manager:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true},
+  'senior-staff':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true},
+  'it-staff':{adminConsole:true,logsRead:true},
+  staff:{adminConsole:true,ticketsRead:true},
+  'junior-staff':{adminConsole:true,ticketsRead:true},
+  'trial-staff':{adminConsole:true,ticketsRead:true},
+  member:{}
+};
+const can=permission=>Boolean(owner||user?.permissions?.[permission]===true);
+function roleOptions(selected){
+  return ROLE_KEYS.map(key=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+ROLE_LABELS[key]+'</option>').join('');
+}
+
 function setHTML(selector, html){
   const el = $(selector);
   if(el) el.innerHTML = html;
@@ -57,8 +83,13 @@ async function init(){
     gate.className = 'notice online';
   }
 
-  setText('#adminRole', owner ? 'Owner' : 'Admin');
-  $$('[data-owner-tab]').forEach(el => el.classList.toggle('hide', !owner));
+  setText('#adminRole', ROLE_LABELS[user.role] || (owner ? 'Owner' : 'Admin'));
+  const tabPermissions={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage'};
+  $('.admin-tab').forEach(el=>{
+    const permission=tabPermissions[el.dataset.tab];
+    el.classList.toggle('hide',!owner&&(!permission||!can(permission)));
+  });
+  $('[data-owner-tab]').forEach(el=>el.classList.toggle('hide',!owner&&!can(el.dataset.tab==='services'?'servicesManage':el.dataset.tab==='security'?'securityManage':'birthdayManage')));
 
   bindUI();
   await Promise.allSettled([
@@ -90,8 +121,9 @@ function bindUI(){
   $$('.admin-tab').forEach(button => {
     button.addEventListener('click', async () => {
       const tab = button.dataset.tab;
-      if((tab === 'services' || tab === 'security' || tab === 'birthday') && !owner){
-        toast('Owner access required');
+      const required={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage'}[tab];
+      if(!owner&&(!required||!can(required))){
+        toast('Your assigned JMB HUB role does not have permission for this section.');
         return;
       }
 
@@ -444,6 +476,7 @@ async function loadUsers(){
       const call = functionsModule.httpsCallable(fn,'listUsers');
       const res = await call({});
       const users = res.data?.users || [];
+      await attachStaffRoles(users);
       renderUsers(users);
       return;
     }catch(e){
@@ -466,6 +499,7 @@ async function loadUsers(){
         admin:false
       };
     });
+    await attachStaffRoles(users);
     setText('#userCount',String(users.length));
     if(!users.length){
       rows.innerHTML='<tr><td colspan="6" class="empty">No portal profiles yet. Users appear here after they sign in.</td></tr>';
@@ -485,41 +519,59 @@ async function loadUsers(){
   }
 }
 
+async function attachStaffRoles(users){
+  await Promise.all(users.map(async item=>{
+    if(!item.uid||!db)return;
+    try{
+      const snap=await getDoc(doc(db,'staffRoles',item.uid));
+      item.staffRole=snap.exists()?snap.data().role:'';
+    }catch(error){
+      console.warn('[JMBHUB] Could not read a staff role.',error?.code||error?.message||error);
+    }
+  }));
+}
+
 function renderUsers(users){
   const rows=$('#userRows');if(!rows)return;
   setText('#userCount',String(users.length));
   rows.innerHTML=users.length?users.map(x=>{
-   const self=x.uid===user.uid,blocked=x.disabled===true,role=self?'Owner':(x.admin?'Admin':'Member');
+   const self=x.uid===user.uid,blocked=x.disabled===true;
+   const selectedRole=self?(user.role||'owner'):(x.staffRole||(x.role&&ROLE_LABELS[x.role]?x.role:x.admin?'admin':'member'));
+   const label=ROLE_LABELS[selectedRole]||'Member';
    return `<tr>
     <td data-label="Email">${esc(x.email||'—')}</td>
     <td data-label="Name">${esc(x.displayName||'—')}</td>
     <td data-label="Verified">${x.emailVerified?'✓ Verified':'Not verified'}</td>
     <td data-label="Last sign-in">${esc(x.lastSignInAt?new Date(x.lastSignInAt).toLocaleString():'—')}</td>
-    <td data-label="Role"><span class="pill">${role}</span></td>
+    <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'}</td>
     <td data-label="Status"><span class="pill ${blocked?'account-blocked':'account-active'}">${blocked?'⛔ Blocked':'● Active'}</span>
-      ${self?'':'<div class="admin-user-actions"><button class="btn btn-ghost role-btn" data-uid="'+esc(x.uid)+'" data-role="'+(x.admin?'member':'admin')+'">'+(x.admin?'Remove admin':'Make admin')+'</button><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
+      ${self?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
     </td>
    </tr>`;
   }).join(''):'<tr><td colspan="6" class="empty">No accounts returned.</td></tr>';
-  $$('.role-btn').forEach(button=>button.addEventListener('click',()=>setRole(button.dataset.uid,button.dataset.role)));
+  $$('.save-role-btn').forEach(button=>button.addEventListener('click',()=>setRole(button.dataset.uid,$('.role-select[data-uid="'+button.dataset.uid+'"]')?.value||'member')));
   $$('.block-user-btn').forEach(button=>button.addEventListener('click',()=>setUserBlocked(button.dataset.uid,button.dataset.blocked==='true')));
 }
 
 async function setRole(uid,role){
-  if(!owner || !app) return;
+  if(!owner||!db||uid===user.uid)return;
+  if(!ROLE_PERMISSIONS[role]){toast('Choose a valid JMB HUB role.');return}
+  const button=$$('.save-role-btn').find(el=>el.dataset.uid===uid);
+  if(button){button.disabled=true;button.textContent='Saving…'}
   try{
-    if(!functionsModule){
-      functionsModule = await import('https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js');
-    }
-    const fn=functionsModule.getFunctions(app,'asia-south1');
-    await functionsModule.httpsCallable(fn,'setUserRole')({uid,role});
-    toast('Role updated. The user must sign in again.','good');
+    const profile=await getDoc(doc(db,'profiles',uid));
+    const p=profile.exists()?profile.data():{};
+    await setDoc(doc(db,'staffRoles',uid),{
+      uid,email:String(p.email||'').slice(0,254),displayName:String(p.displayName||'').slice(0,80),
+      role,permissions:ROLE_PERMISSIONS[role],updatedBy:user.uid,updatedAt:serverTimestamp()
+    },{merge:true});
+    toast((ROLE_LABELS[role]||role)+' role saved. Ask the user to refresh JMB HUB.','good');
     await loadUsers();
   }catch(e){
-    toast('Could not change role: ' + (e?.message || 'Cloud Functions are not deployed.'));
-  }
+    console.error('[JMBHUB] Role update failed',e);
+    toast('Could not save role ('+(e?.code||'unknown')+'): '+(e?.message||'Check Firestore role permissions.'));
+  }finally{if(button){button.disabled=false;button.textContent='Save role'}}
 }
-
 async function setUserBlocked(uid,blocked){
  if(!owner||!app)return;
  const message=blocked
@@ -542,7 +594,7 @@ async function setUserBlocked(uid,blocked){
 }
 
 async function giveCoins(){
-  if(!user?.admin||!app){toast('Coin admin controls are unavailable.');return}
+  if(!can('coinsManage')||!app){toast('Your JMB HUB role does not have coin-management access.');return}
   const email=$('#coinTargetEmail')?.value.trim();
   const amount=Number($('#coinGrantAmount')?.value);
   const reason=($('#coinGrantReason')?.value||'Admin reward').trim();
@@ -564,7 +616,7 @@ async function giveCoins(){
 }
 
 async function loadTelemetry(){
-  if(!owner || !backendReady || !db) return;
+  if(!can('securityManage') || !backendReady || !db) return;
   try{
     const snap=await getDoc(doc(db,'settings','telemetry'));
     const mode=snap.exists()?snap.data().mode:'normal';
@@ -575,7 +627,7 @@ async function loadTelemetry(){
 }
 
 async function saveTelemetry(){
-  if(!owner || !db) return;
+  if(!can('securityManage') || !db) return;
   const mode=$('#telemetryMode')?.value || 'normal';
   try{
     await setDoc(doc(db,'settings','telemetry'),{
@@ -591,7 +643,7 @@ async function saveTelemetry(){
 }
 
 async function loadServices(){
-  if(!owner || !db) return;
+  if(!can('servicesManage') || !db) return;
 
   try{
     const snap=await getDoc(doc(db,'settings','portal'));
@@ -634,7 +686,7 @@ async function loadBirthdayAnnouncement(){
 }
 
 async function saveBirthdayAnnouncement(){
-  if(!owner||!db)return;
+  if(!can('birthdayManage')||!db)return;
   const enabled=$('#birthdayAnnouncementEnabled')?.value==='on';
   const date=$('#birthdayAnnouncementDate')?.value||'';
   const title=($('#birthdayAnnouncementTitle')?.value||'Happy Birthday! 🎉').trim().slice(0,90);
@@ -647,7 +699,7 @@ async function saveBirthdayAnnouncement(){
 }
 
 async function saveServices(){
-  if(!owner || !db) return;
+  if(!can('servicesManage') || !db) return;
 
   const services={};
   $$('.service-select').forEach(select=>{
