@@ -541,7 +541,7 @@ function renderUsers(users){
   const rows=$('#userRows');if(!rows)return;
   setText('#userCount',String(users.length));
   rows.innerHTML=users.length?users.map(x=>{
-   const self=x.uid===user.uid,blocked=x.disabled===true;
+   const self=x.uid===user.uid,statusKnown=typeof x.disabled==='boolean',blocked=x.disabled===true;
    const selectedRole=self?(user.role||'owner'):(x.staffRole||(x.role&&ROLE_LABELS[x.role]?x.role:x.admin?'admin':'member'));
    const label=ROLE_LABELS[selectedRole]||'Member';
    return `<tr>
@@ -550,8 +550,8 @@ function renderUsers(users){
     <td data-label="Verified">${x.emailVerified?'✓ Verified':'Not verified'}</td>
     <td data-label="Last sign-in">${esc(x.lastSignInAt?new Date(x.lastSignInAt).toLocaleString():'—')}</td>
     <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':(primaryOwner?'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'+renderPermissionControls(x.uid,selectedRole,x.staffPermissions||{}):'<small class="muted">Role: '+esc(label)+'</small>')}</td>
-    <td data-label="Status"><span class="pill ${blocked?'account-blocked':'account-active'}">${blocked?'⛔ Blocked':'● Active'}</span>
-      ${self||!owner?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
+    <td data-label="Status"><span class="pill ${statusKnown?(blocked?'account-blocked':'account-active'):''}">${statusKnown?(blocked?'⛔ Blocked':'● Active'):'Status unavailable'}</span>
+      ${self||!owner||!statusKnown?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
     </td>
    </tr>`;
   }).join(''):'<tr><td colspan="6" class="empty">No accounts returned.</td></tr>';
