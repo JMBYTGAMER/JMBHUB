@@ -1,4 +1,4 @@
-import {guard} from '../core/auth-guard.js';
+import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-2';
 import {app,db,backendReady} from '../core/firebase.js';
 import {
   collection,getDocs,query,orderBy,limit,doc,updateDoc,serverTimestamp,
@@ -592,6 +592,15 @@ async function setRole(uid,role){
     }else{
       $('.role-permission-grid input[data-uid="'+uid+'"]').forEach(input=>{selectedPermissions[input.dataset.rolePermission]=input.checked});
       if(!Object.keys(selectedPermissions).length)Object.assign(selectedPermissions,ROLE_PERMISSIONS[role]||{});
+    }
+    // When deployed, the callable also updates any legacy Firebase Auth admin claims.
+    if(app){
+      try{
+        if(!functionsModule)functionsModule=await import('https://www.gstatic.com/firebasejs/12.1.0/firebase-functions.js');
+        await functionsModule.httpsCallable(functionsModule.getFunctions(app,'asia-south1'),'setUserRole')({uid,role});
+      }catch(error){
+        console.info('[JMBHUB] Role callable unavailable; using protected Firestore role record.',error?.code||error?.message||error);
+      }
     }
     await setDoc(doc(db,'staffRoles',uid),{
       uid,email:String(p.email||'').slice(0,254),displayName:String(p.displayName||'').slice(0,80),
