@@ -5,9 +5,14 @@ import {GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUser
 
 const modeBtn=$('#modeBtn'),modeText=$('#modeText'),submit=$('#submitBtn'),submitText=$('#submitText'),error=$('#authError'),email=$('#email'),password=$('#password'),confirm=$('#confirmPassword'),confirmWrap=$('#confirmWrap'),forgot=$('#forgotBtn'),remember=$('#remember');
 let signup=false;
-const nextPage=new URLSearchParams(location.search).get('next');
+const nextPage=new URLSearchParams(location.search).get('next')||'';
+let nextUrl=null;
+try{nextUrl=nextPage?new URL(nextPage,location.href):null}catch{}
 const allowedNext=new Set(['dashboard.html','games.html','jmb-area.html','minecraft.html','ai.html','support.html','profile.html','admin.html','coins.html','ads.html','among-us.html','geometry-dash.html','arcade-plus.html','dev-toolbox.html','security-lab.html','seo.html']);
-function afterAuth(){location.href=allowedNext.has(nextPage)?nextPage:'dashboard.html'}
+function afterAuth(){
+  const safe=nextUrl&&nextUrl.origin===location.origin&&nextUrl.pathname.startsWith('/pages/')&&allowedNext.has(nextUrl.pathname.split('/').pop());
+  location.href=safe?nextUrl.pathname+nextUrl.search+nextUrl.hash:'dashboard.html';
+}
 
 $('#year').textContent=new Date().getFullYear();
 function showError(message){error.textContent=message;error.classList.remove('hide')}
