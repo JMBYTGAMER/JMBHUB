@@ -5,9 +5,13 @@ if(db&&!window.__jmbMaintenanceActive){
   await auth?.authStateReady?.();
   const current=auth?.currentUser;
   if(current){
-   const claims=(await current.getIdTokenResult()).claims||{};
+   let claims={};try{claims=(await current.getIdTokenResult()).claims||{}}catch{}
    const verified=Boolean(current.emailVerified);
-   if(verified&&(current.email?.toLowerCase()==='jobinmathewbiju@gmail.com'||claims.admin===true||claims.role==='admin'))throw new Error('JMB_ADMIN_BYPASS');
+   let staff={};
+   if(verified){
+    try{const roleSnap=await getDoc(doc(db,'staffRoles',current.uid));if(roleSnap.exists())staff=roleSnap.data()||{}}catch(error){console.info('[JMBHUB] Maintenance role lookup unavailable.',error?.code||error?.message||error)}
+   }
+   if(verified&&(current.email?.toLowerCase()==='jobinmathewbiju@gmail.com'||claims.admin===true||claims.role==='admin'||['owner','co-owner'].includes(staff.role)||staff.permissions?.adminConsole===true))throw new Error('JMB_ADMIN_BYPASS');
   }
   const snap=await getDoc(doc(db,'settings','portal'));
   const m=snap.exists()?snap.data().maintenance:null;
