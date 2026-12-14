@@ -1,8 +1,8 @@
-import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-2?v=20261214-rbac-roles-2';
+import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-4';
 import {app,db,backendReady} from '../core/firebase.js';
 import {
   collection,getDocs,query,orderBy,limit,doc,updateDoc,serverTimestamp,
-  arrayUnion,setDoc,getDoc
+  arrayUnion,setDoc,getDoc,addDoc,where
 } from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js';
 import {toast,esc} from '../core/ui.js';
 
@@ -25,9 +25,9 @@ const ROLE_LABELS = {
 };
 const ROLE_KEYS=Object.keys(ROLE_LABELS);
 const ROLE_PERMISSIONS={
-  owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
-  'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true},
-  admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true},
+  owner:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true,notificationsManage:true,contentManage:true},
+  'co-owner':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,usersRead:true,servicesManage:true,securityManage:true,coinsManage:true,birthdayManage:true,notificationsManage:true,contentManage:true},
+  admin:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true,coinsManage:true,notificationsManage:true},
   'junior-admin':{adminConsole:true,ticketsRead:true,suggestionsRead:true,logsRead:true},
   'sub-admin':{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true,logsRead:true},
   manager:{adminConsole:true,ticketsRead:true,ticketsManage:true,suggestionsRead:true,suggestionsManage:true},
@@ -45,6 +45,7 @@ const PERMISSION_LABELS={
  logsRead:'View activity and advanced logs',usersRead:'View account directory',
  servicesManage:'Manage services and maintenance',securityManage:'Manage security settings',
  coinsManage:'Manage JMB Coins and perks',birthdayManage:'Manage birthday settings',
+ notificationsManage:'Send broadcast and personal notifications',contentManage:'Manage global site content',
  adminConsole:'Open Admin Console'
 };
 function roleOptions(selected){
@@ -102,7 +103,7 @@ async function init(){
   }
 
   setText('#adminRole', ROLE_LABELS[user.role] || (owner ? 'Owner' : 'Admin'));
-  const tabPermissions={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage'};
+  const tabPermissions={tickets:'ticketsRead',suggestions:'suggestionsRead',logs:'logsRead',users:'usersRead',services:'servicesManage',security:'securityManage',coins:'coinsManage',birthday:'birthdayManage',notifications:'notificationsManage'};
   $('.admin-tab').forEach(el=>{
     const permission=tabPermissions[el.dataset.tab];
     el.classList.toggle('hide',!owner&&(!permission||!can(permission)));
@@ -134,6 +135,10 @@ function bindUI(){
   $('#save')?.addEventListener('click', saveServices);
   $('#saveBirthdayAnnouncement')?.addEventListener('click', saveBirthdayAnnouncement);
   $('#giveCoins')?.addEventListener('click', giveCoins);
+  $('#sendAdminNotification')?.addEventListener('click',sendAdminNotification);
+  $('#saveSiteContent')?.addEventListener('click',saveSiteContent);
+  $('#refreshAnnouncements')?.addEventListener('click',loadAdminAnnouncements);
+  loadSiteContent();
   bindBirthdayControls();
 
   $$('.admin-tab').forEach(button => {
@@ -158,7 +163,8 @@ function bindUI(){
         services:'#adminServices',
         security:'#adminSecurity',
         coins:'#adminCoins',
-        birthday:'#adminBirthday'
+        birthday:'#adminBirthday',
+        notifications:'#adminNotifications'
       };
       showSection(map[tab]);
 
@@ -166,6 +172,7 @@ function bindUI(){
       if(tab === 'users') await loadUsers();
       if(tab === 'security') await loadTelemetry();
       if(tab === 'services') await loadServices();
+      if(tab === 'notifications') await loadAdminAnnouncements();
     });
   });
 }
