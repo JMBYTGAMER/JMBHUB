@@ -259,76 +259,50 @@ async function loadTickets(){
 }
 
 function openTicket(id, snapDoc){
-  const x = snapDoc.data();
-  const modal = $('#adminModal');
-  const body = $('#modalBody');
-  if(!modal || !body) return;
-
-  const replies = Array.isArray(x.replies) ? x.replies : [];
-  body.innerHTML = `
-    <div class="notice">
-      <b>${esc(x.email || 'User')}</b><br>
-      ${esc(x.message || '')}
-    </div>
-    <div style="margin-top:12px">
-      <div class="eyebrow">REPLIES</div>
-      ${replies.length
-        ? replies.map(r => `<div class="card" style="margin-top:8px"><b>${esc(r.from || 'Admin')}</b><p class="muted">${esc(r.message || '')}</p></div>`).join('')
-        : '<p class="muted">No replies yet.</p>'}
-    </div>
-    <div class="form-grid" style="margin-top:12px">
-      <div class="field">
-        <label>Status</label>
-        <select id="ticketStatus">
-          <option value="open">Open</option>
-          <option value="pending">Pending</option>
-          <option value="closed">Closed</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Reply</label>
-        <input id="ticketReply" maxlength="1000" placeholder="Write a reply to the user">
-      </div>
-    </div>
-    <div class="actions">
-      <button class="btn btn-primary" id="saveTicket">Save Ticket</button>
-    </div>
-  `;
-
-  setText('#modalTitle', x.subject || 'Support ticket');
-  $('#ticketStatus').value = x.status || 'open';
+  const x=snapDoc.data();
+  const modal=$('#adminModal');
+  const body=$('#modalBody');
+  if(!modal||!body)return;
+  const replies=Array.isArray(x.replies)?x.replies:[];
+  const history=replies.length
+    ?replies.map(r=>`<div class="card" style="margin-top:8px"><b>${esc(r.from||'Admin')}</b><p class="muted">${esc(r.message||'')}</p></div>`).join('')
+    :'<p class="muted">No replies yet.</p>';
+  let markup=`<div class="notice"><b>${esc(x.email||'User')}</b><p>${esc(x.message||'')}</p></div>
+    <div style="margin-top:12px"><div class="eyebrow">REPLIES</div>${history}</div>`;
+  if(can('ticketsManage')){
+    markup+=`<div class="form-grid" style="margin-top:12px">
+      <div class="field"><label>Status</label><select id="ticketStatus"><option value="open">Open</option><option value="pending">Pending</option><option value="closed">Closed</option></select></div>
+      <div class="field"><label>Reply</label><input id="ticketReply" maxlength="1000" placeholder="Write a reply to the user"></div>
+    </div><div class="actions"><button class="btn btn-primary" id="saveTicket">Save Ticket</button></div>`;
+  }else{
+    markup+='<div class="notice">Read-only ticket access. Your role cannot change status or send replies.</div>';
+  }
+  body.innerHTML=markup;
+  setText('#modalTitle',x.subject||'Support ticket');
+  if($('#ticketStatus'))$('#ticketStatus').value=x.status||'open';
   modal.classList.remove('hide');
-
-  $('#saveTicket').addEventListener('click', async () => {
-    const button = $('#saveTicket');
-    button.disabled = true;
+  if(!can('ticketsManage'))return;
+  $('#saveTicket')?.addEventListener('click',async()=>{
+    const button=$('#saveTicket');
+    button.disabled=true;
     try{
-      const status = $('#ticketStatus').value;
-      const reply = $('#ticketReply').value.trim();
-      const data = {
-        status,
-        updatedAt: serverTimestamp(),
-        updatedBy: user.uid
-      };
-      if(reply){
-        data.replies = arrayUnion({
-          from:user.email || (owner ? 'Owner' : 'Admin'),
-          message:reply.slice(0,1000),
-          createdAt:new Date().toISOString()
-        });
-      }
-      await updateDoc(doc(db,'tickets',id), data);
+      const status=$('#ticketStatus').value;
+      const reply=$('#ticketReply').value.trim();
+      const data={status,updatedAt:serverTimestamp(),updatedBy:user.uid};
+      if(reply)data.replies=arrayUnion({
+        from:user.email||(owner?'Owner':'Admin'),
+        message:reply.slice(0,1000),
+        createdAt:new Date().toISOString()
+      });
+      await updateDoc(doc(db,'tickets',id),data);
       closeModal();
       toast('Ticket updated','good');
       await loadTickets();
     }catch(e){
-      toast('Could not update ticket: ' + (e?.message || 'Unknown error'));
-    }finally{
-      button.disabled = false;
-    }
+      toast('Could not update ticket: '+(e?.message||'Unknown error'));
+    }finally{button.disabled=false}
   });
 }
-
 function closeModal(){
   $('#adminModal')?.classList.add('hide');
 }
@@ -366,7 +340,7 @@ async function loadSuggestions(){
         <p>${esc(x.text || '')}</p>
         ${x.status === 'reviewed'
           ? '<span class="pill">✓ Reviewed</span>'
-          : `<button class="btn btn-ghost suggestion-done" data-id="${esc(d.id)}">Mark reviewed</button>`}
+          : (can('suggestionsManage')?`<button class="btn btn-ghost suggestion-done" data-id="${esc(d.id)}">Mark reviewed</button>`:'<span class="pill">Read only</span>')}
       </article>`;
     }).join('');
 
