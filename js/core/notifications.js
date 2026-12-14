@@ -21,6 +21,7 @@ let stopBroadcasts=null;
 let stopPersonal=null;
 let firstBroadcast=true;
 let firstPersonal=true;
+let broadcastsStarted=false;
 let uiReady=false;
 
 function installStyles(){
@@ -38,7 +39,11 @@ function buildUI(){
   const shell=document.createElement('div');
   shell.className='jmb-notification-shell';
   shell.innerHTML='<button class="jmb-notification-bell" id="jmbNotificationBell" type="button" aria-expanded="false" aria-controls="jmbNotificationPanel" aria-label="Notifications"><span aria-hidden="true">🔔</span><span class="jmb-notification-bell-label">Notifications</span><span class="jmb-notification-count" id="jmbNotificationCount" hidden>0</span></button>';
-  const host=document.querySelector('.portal-top-actions,.topnav,.topbar');
+  const candidates=[...document.querySelectorAll('.topnav,.portal-top-actions,.page-head,.topbar')];
+  const host=candidates.find(element=>{
+    const style=getComputedStyle(element);
+    return style.display!=='none'&&style.visibility!=='hidden'&&element.getClientRects().length>0;
+  });
   if(host){
     shell.classList.add('jmb-notification-in-header');
     host.prepend(shell);
@@ -278,7 +283,14 @@ function init(){
   installStyles();
   buildUI();
   loadGlobalSiteContent();
-  subscribeBroadcasts();
-  if(auth)onAuthStateChanged(auth,subscribePersonal);
+  if(auth){
+    onAuthStateChanged(auth,account=>{
+      subscribePersonal(account);
+      if(!broadcastsStarted){broadcastsStarted=true;subscribeBroadcasts()}
+    });
+  }else{
+    broadcastsStarted=true;
+    subscribeBroadcasts();
+  }
 }
 init();
