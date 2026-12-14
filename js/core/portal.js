@@ -15,6 +15,7 @@ const links=[
   ['🧰','JMB Area','jmb-area.html'],
   ['🧑‍💻','Developer Toolbox','dev-toolbox.html'],
   ['🔐','Security Lab','security-lab.html'],
+  ['🛡️','JMB Guard','jmb-guard.html'],
   ['⛏️','Minecraft Area','minecraft.html'],
   ['📹','Private Calls','calls.html'],
   ['🤖','JMB AI','ai.html'],
@@ -59,6 +60,11 @@ function makeNav(){
     const section=document.createElement('div');section.className='side-section';section.setAttribute('data-global-account','');
     section.innerHTML='<div class="side-label">ACCOUNT</div><a class="nav-link" href="profile.html"><span>◉</span><span>Profile</span></a><a class="nav-link" data-admin-only href="admin.html"><span>⚙️</span><span>Admin Console</span></a><a class="nav-link" href="#" data-menu-logout><span>↪</span><span>Logout</span></a>';
     sidebar.append(section);
+  }
+  if(sidebar && !sidebar.querySelector('a[href="jmb-guard.html"]')){
+    const guardSection=document.createElement('div');guardSection.className='side-section';guardSection.setAttribute('data-global-guard','');
+    guardSection.innerHTML='<div class="side-label">SECURITY</div><a class="nav-link" href="jmb-guard.html"><span>🛡️</span><span>JMB Guard</span></a>';
+    sidebar.append(guardSection);
   }
   if(sidebar && !sidebar.querySelector('a[href="policies.html"]')){
     const policySection=document.createElement('div');policySection.className='side-section';policySection.setAttribute('data-global-policies','');
