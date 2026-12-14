@@ -323,3 +323,23 @@ test('global site content is public read-only for ordinary users', async () => {
     updatedBy:'content-member',updatedAt:serverTimestamp()
   }));
 });
+
+
+test('Global Chat maintenance pauses reads without deleting chat history', async () => {
+  await env.withSecurityRulesDisabled(async context => {
+    const db=context.firestore();
+    await setDoc(doc(db,'settings/portal'),{
+      services:{globalChat:{enabled:false,message:'Global Chat is in maintenance.'}}
+    });
+    await setDoc(doc(db,'globalChat/old-message'),{
+      uid:'chat-user',message:'Existing chat record'
+    });
+  });
+  const member=userDb('chat-user','chat@example.com');
+  await assertFails(getDoc(doc(member,'globalChat/old-message')));
+  const owner=userDb('site-owner','jobinmathewbiju@gmail.com');
+  await setDoc(doc(owner,'settings/portal'),{
+    services:{globalChat:{enabled:true,message:''}}
+  },{merge:true});
+  await assertSucceeds(getDoc(doc(member,'globalChat/old-message')));
+});
