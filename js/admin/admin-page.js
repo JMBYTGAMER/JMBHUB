@@ -482,8 +482,8 @@ async function loadUsers(){
   const rows = $('#userRows');
   if(!rows) return;
 
-  if(!owner){
-    rows.innerHTML='<tr><td colspan="6" class="empty">Account management is owner-only.</td></tr>';
+  if(!can('usersRead')){
+    rows.innerHTML='<tr><td colspan="6" class="empty">Your role does not include account-directory access.</td></tr>';
     return;
   }
 
@@ -541,17 +541,18 @@ async function loadUsers(){
 }
 
 async function attachStaffRoles(users){
-  await Promise.all(users.map(async item=>{
-    if(!item.uid||!db)return;
-    try{
-      const snap=await getDoc(doc(db,'staffRoles',item.uid));
-      const data=snap.exists()?snap.data():{};
+  if(!owner||!db)return;
+  try{
+    const snap=await getDocs(collection(db,'staffRoles'));
+    const roles=new Map(snap.docs.map(d=>[d.id,d.data()||{}]));
+    users.forEach(item=>{
+      const data=roles.get(item.uid)||{};
       item.staffRole=data.role||'';
       item.staffPermissions=data.permissions&&typeof data.permissions==='object'?data.permissions:{};
-    }catch(error){
-      console.warn('[JMBHUB] Could not read a staff role.',error?.code||error?.message||error);
-    }
-  }));
+    });
+  }catch(error){
+    console.warn('[JMBHUB] Could not read the staff role directory.',error?.code||error?.message||error);
+  }
 }
 
 function renderUsers(users){
@@ -566,9 +567,9 @@ function renderUsers(users){
     <td data-label="Name">${esc(x.displayName||'—')}</td>
     <td data-label="Verified">${x.emailVerified?'✓ Verified':'Not verified'}</td>
     <td data-label="Last sign-in">${esc(x.lastSignInAt?new Date(x.lastSignInAt).toLocaleString():'—')}</td>
-    <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':(primaryOwner?'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'+renderPermissionControls(x.uid,selectedRole,x.staffPermissions||{}):'<small class="muted">Role changes are primary-owner only.</small>')}</td>
+    <td data-label="Role"><span class="pill">${esc(label)}</span>${self?'':(primaryOwner?'<div class="admin-user-actions"><select class="tool-input role-select" data-uid="'+esc(x.uid)+'">'+roleOptions(selectedRole)+'</select><button class="btn btn-primary save-role-btn" data-uid="'+esc(x.uid)+'">Save role</button></div>'+renderPermissionControls(x.uid,selectedRole,x.staffPermissions||{}):'<small class="muted">Role: '+esc(label)+'</small>')}</td>
     <td data-label="Status"><span class="pill ${blocked?'account-blocked':'account-active'}">${blocked?'⛔ Blocked':'● Active'}</span>
-      ${self?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
+      ${self||!owner?'':'<div class="admin-user-actions"><button class="btn '+(blocked?'btn-primary':'danger-btn')+' block-user-btn" data-uid="'+esc(x.uid)+'" data-blocked="'+(blocked?'false':'true')+'">'+(blocked?'Unblock':'Block account')+'</button></div>'}
     </td>
    </tr>`;
   }).join(''):'<tr><td colspan="6" class="empty">No accounts returned.</td></tr>';
