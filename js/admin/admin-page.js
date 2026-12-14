@@ -1,4 +1,4 @@
-import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-2';
+import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-2?v=20261214-rbac-roles-2';
 import {app,db,backendReady} from '../core/firebase.js';
 import {
   collection,getDocs,query,orderBy,limit,doc,updateDoc,serverTimestamp,
