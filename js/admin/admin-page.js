@@ -707,9 +707,10 @@ async function loadAdminAnnouncements(){
   if(!box||!db)return;
   if(!can('notificationsManage')){box.textContent='Your role does not include notification management.';return}
   try{
-    const snap=await getDocs(query(collection(db,'announcements'),where('status','==','published'),orderBy('createdAt','desc'),limit(15)));
+    const snap=await getDocs(query(collection(db,'announcements'),where('status','==','published'),limit(30)));
     if(snap.empty){box.innerHTML='<p class="muted">No announcements have been published yet.</p>';return}
-    box.innerHTML=snap.docs.map(d=>{
+    const recent=[...snap.docs].sort((a,b)=>(b.data().createdAt?.toMillis?.()||0)-(a.data().createdAt?.toMillis?.()||0)).slice(0,15);
+    box.innerHTML=recent.map(d=>{
       const x=d.data();
       const date=x.createdAt?.toDate?.()?.toLocaleString?.()||'Recently';
       return '<article class="admin-announcement-row"><div><b>'+esc(x.title||'JMB HUB update')+'</b><p>'+esc(x.message||'')+'</p><small>'+esc(date)+' · '+esc(x.type||'info')+'</small></div><span class="pill">Published</span></article>';
