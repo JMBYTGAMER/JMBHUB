@@ -34,8 +34,10 @@ async function applyUser(u){
   }
   const role=String(roleRecord.role||claims.role||(emailMatchesOwner?'owner':claims.admin===true?'admin':'member'));
   const permissions=roleRecord.permissions&&typeof roleRecord.permissions==='object'?roleRecord.permissions:{};
+  const hasStaffRole=Object.keys(roleRecord).length>0;
+  const legacyAdmin=!hasStaffRole&&Boolean(claims.admin===true||claims.role==='admin');
   const owner=(emailMatchesOwner&&verified)||(verified&&['owner','co-owner'].includes(role));
-  const admin=verified&&Boolean(owner||claims.admin===true||claims.role==='admin'||permissions.adminConsole===true);
+  const admin=verified&&Boolean(owner||legacyAdmin||permissions.adminConsole===true);
 
   setText('userName',u.displayName||u.email?.split('@')[0]||'JMB User');
   setText('userEmail',u.email||'');
@@ -56,7 +58,7 @@ async function applyUser(u){
     },{merge:true}).catch(()=>{});
   }
 
-  return {...u,owner,admin,role,permissions,claims,emailMatchesOwner,emailVerified:verified,configuredOwnerEmail};
+  return {...u,owner,admin,role,permissions,legacyAdmin,claims,emailMatchesOwner,emailVerified:verified,configuredOwnerEmail};
 }
 
 export function guard(){
