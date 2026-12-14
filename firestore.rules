@@ -32,13 +32,14 @@ service cloud.firestore {
         && get(staffRolePath(request.auth.uid)).data.get('permissions', {}).get(permission, false) == true;
     }
 
+    // Legacy Firebase Admin claims retain full access. New staff roles
+    // must pass the explicit permission check on each collection below.
     function admin() {
       return owner()
         || (signedIn()
           && request.auth.token.get('email_verified', false) == true
           && (request.auth.token.get('admin', false) == true
-            || request.auth.token.get('role', '') == 'admin'
-            || staffPermission('adminConsole')));
+            || request.auth.token.get('role', '') == 'admin'));
     }
 
     match /settings/portal {
