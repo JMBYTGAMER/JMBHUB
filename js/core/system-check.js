@@ -31,7 +31,8 @@ function runChecks() {
   return [
     {name:'Secure connection',state:location.protocol === 'https:' ? 'pass' : 'warn',detail:location.protocol === 'https:' ? 'This page is using HTTPS.' : 'This page is not using HTTPS.'},
     {name:'Browser security',state:window.isSecureContext ? 'pass' : 'warn',detail:window.isSecureContext ? 'Secure browser features are available.' : 'Some browser security features may be limited.'},
-    {name:'JMB HUB configuration',state:configured ? 'pass' : 'warn',detail:configured ? 'Required Firebase web configuration fields are present.' : 'Some Firebase configuration fields are missing or contain placeholders.'},\n    {name:'Firebase App Check',state:String(config.appCheckSiteKey || '').trim() ? 'info' : 'warn',detail:String(config.appCheckSiteKey || '').trim() ? 'A public App Check site key is configured. Confirm App Check enforcement is enabled in Firebase Console.' : 'App Check is not configured yet. Firebase abuse protection is therefore not fully enabled.'},
+    {name:'JMB HUB configuration',state:configured ? 'pass' : 'warn',detail:configured ? 'Required Firebase web configuration fields are present.' : 'Some Firebase configuration fields are missing or contain placeholders.'},
+    {name:'Firebase App Check',state:String(config.appCheckSiteKey || '').trim() ? 'info' : 'warn',detail:String(config.appCheckSiteKey || '').trim() ? 'A public App Check site key is configured. Confirm App Check enforcement is enabled in Firebase Console.' : 'App Check is not configured yet. Firebase abuse protection is therefore not fully enabled.'},
     {name:'Local storage',state:storage ? 'pass' : 'warn',detail:storage ? 'Browser storage is available.' : 'Browser storage is blocked or unavailable.'},
     {name:'Network connection',state:navigator.onLine === false ? 'warn' : 'pass',detail:navigator.onLine === false ? 'The browser reports that it is offline.' : 'The browser reports an active network connection.'},
     {name:'Page resources',state:mixed ? 'warn' : 'pass',detail:mixed ? mixed + ' insecure resource(s) were detected on this page.' : 'No insecure HTTP resources were detected by this browser check.'},
@@ -125,6 +126,7 @@ async function firstVisitCheck() {
     'Secure connection',
     'Browser security features',
     'JMB HUB configuration',
+    'Firebase App Check configuration',
     'Local storage and network'
   ];
   stepsBox.innerHTML = scanSteps.map((label,index) => '<div class="jmb-step" id="jmb-step-' + index + '"><i>•</i><span>' + esc(label) + '</span></div>').join('');
