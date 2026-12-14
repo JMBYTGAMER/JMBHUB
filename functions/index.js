@@ -71,6 +71,15 @@ async function requireOwner(auth){
  if(!await owner(auth))throw new HttpsError('permission-denied','Owner access required.');
  await requireActiveAccount(auth);
 }
+async function requirePermission(auth,permission){
+ await requireActiveAccount(auth);
+ if(await owner(auth))return;
+ if(auth?.token?.email_verified===true&&(auth?.token?.admin===true||auth?.token?.role==='admin'))return;
+ const record=await staffRole(auth);
+ if(record.permissions?.[permission]!==true){
+  throw new HttpsError('permission-denied','Your JMB HUB role does not have this permission.');
+ }
+}
 async function requireAuth(auth){
  await requireActiveAccount(auth);
  const portal=await db.collection('settings').doc('portal').get();
@@ -81,7 +90,7 @@ function walletRef(uid){return db.collection('wallets').doc(uid)}
 function txRef(){return db.collection('coinTransactions').doc()}
 
 exports.listUsers=onCall(async request=>{
- await requireAdmin(request.auth);
+ await requireOwner(request.auth);
  // Return one bounded page per request instead of scanning the entire Auth directory.
  const result=await getAuth().listUsers(1000);
  return {
@@ -287,7 +296,7 @@ exports.awardGameCoins=onCall(async request=>{
 });
 
 exports.adminGiveCoins=onCall(async request=>{
- await requireAdmin(request.auth);
+ await requirePermission(request.auth,'coinsManage');
  const email=String(request.data?.email||'').trim().toLowerCase();
  const amount=cleanCoins(request.data?.amount);
  const message=String(request.data?.reason||'A JMB HUB admin sent you a reward!').trim().slice(0,300)||'A JMB HUB admin sent you a reward!';
@@ -330,7 +339,7 @@ exports.claimCoinGift=onCall(async request=>{
 });
 
 exports.adminAdjustCoins=onCall(async request=>{
- await requireAdmin(request.auth);
+ await requirePermission(request.auth,'coinsManage');
  const email=String(request.data?.email||'').trim().toLowerCase();
  const amount=cleanCoins(request.data?.amount);
  const reason=String(request.data?.reason||'Admin balance adjustment').trim().slice(0,180)||'Admin balance adjustment';
@@ -353,7 +362,7 @@ exports.adminAdjustCoins=onCall(async request=>{
 });
 
 exports.adminGetCoinAccount=onCall(async request=>{
- await requireAdmin(request.auth);
+ await requirePermission(request.auth,'coinsManage');
  const email=String(request.data?.email||'').trim().toLowerCase();
  if(!email||!email.includes('@'))throw new HttpsError('invalid-argument','Enter a valid account email.');
  let target;
@@ -369,7 +378,7 @@ exports.adminGetCoinAccount=onCall(async request=>{
 
 const ADMIN_PERKS=new Set(['supporter','profile-glow','name-highlight','vip-dashboard','creator-pack']);
 exports.adminSetUserPerk=onCall(async request=>{
- await requireAdmin(request.auth);
+ await requirePermission(request.auth,'coinsManage');
  const email=String(request.data?.email||'').trim().toLowerCase();
  const perk=String(request.data?.perk||'');
  const enabled=request.data?.enabled===true;
@@ -438,13 +447,13 @@ exports.listMyAdCampaigns = onCall(async request => {
 });
 
 exports.listPendingAds = onCall(async request => {
-  await requireAdmin(request.auth);
+  await requirePermission(request.auth,'adsManage');
   const snap = await db.collection('adCampaigns').where('status','==','pending').limit(100).get();
   return {campaigns:snap.docs.map(d=>{const x=d.data();return {id:d.id,uid:x.uid,title:x.title,description:x.description,targetUrl:x.targetUrl,placement:x.placement,budgetCoins:x.budgetCoins,status:x.status,createdAt:x.createdAt?.toDate?.()?.toISOString?.()||''};})};
 });
 
 exports.reviewAdCampaign = onCall(async request => {
-  await requireAdmin(request.auth);
+  await requirePermission(request.auth,'adsManage');
   const id = String(request.data?.id || '');
   const decision = String(request.data?.decision || '');
   if (!id || !['approve','reject'].includes(decision)) throw new HttpsError('invalid-argument','Invalid ad review request.');
