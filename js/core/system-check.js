@@ -3,6 +3,9 @@ import {FIREBASE_CONFIG} from '../config/firebase-config.js';
 const KEY = 'jmbhub-system-check-v2';
 const errors = [];
 const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Prevent browsers restoring a stale scroll offset behind the startup overlay.
+try { history.scrollRestoration = 'manual'; } catch {}
+window.scrollTo(0, 0);
 window.addEventListener('error', event => errors.push(event.message || 'Page error'));
 window.addEventListener('unhandledrejection', event => errors.push(String(event.reason || 'Unhandled promise rejection')));
 
@@ -98,6 +101,7 @@ const note = document.getElementById('jmb-load-note');
 const enter = document.getElementById('jmb-load-enter');
 
 function dismiss() {
+  window.scrollTo({top:0,left:0,behavior:reducedMotion?'auto':'instant'});
   overlay.classList.add('jmb-hide');
   document.documentElement.style.overflow = '';
   window.setTimeout(() => overlay.remove(), 480);
