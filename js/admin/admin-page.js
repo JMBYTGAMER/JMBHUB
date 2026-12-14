@@ -1,4 +1,4 @@
-import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-4';
+import {guard} from '../core/auth-guard.js?v=20261214-rbac-roles-5';
 import {app,db,backendReady} from '../core/firebase.js';
 import {
   collection,getDocs,query,orderBy,limit,doc,updateDoc,serverTimestamp,
@@ -561,8 +561,14 @@ function renderUsers(users){
     </td>
    </tr>`;
   }).join(''):'<tr><td colspan="6" class="empty">No accounts returned.</td></tr>';
-  $$('.save-role-btn').forEach(button=>button.addEventListener('click',()=>setRole(button.dataset.uid,$('.role-select[data-uid="'+button.dataset.uid+'"]')?.value||'member')));
-  $$('.block-user-btn').forEach(button=>button.addEventListener('click',()=>setUserBlocked(button.dataset.uid,button.dataset.blocked==='true')));
+  document.querySelectorAll('.role-select').forEach(select=>select.addEventListener('change',()=>{
+    const template=ROLE_PERMISSIONS[select.value]||{};
+    document.querySelectorAll('.role-permission-grid input[data-uid="'+select.dataset.uid+'"]').forEach(input=>{
+      input.checked=template[input.dataset.rolePermission]===true;
+    });
+  }));
+  $('.save-role-btn').forEach(button=>button.addEventListener('click',()=>setRole(button.dataset.uid,$('.role-select[data-uid="'+button.dataset.uid+'"]')?.value||'member')));
+  $('.block-user-btn').forEach(button=>button.addEventListener('click',()=>setUserBlocked(button.dataset.uid,button.dataset.blocked==='true')));
 }
 
 async function setRole(uid,role){
