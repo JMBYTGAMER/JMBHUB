@@ -1,5 +1,5 @@
 import {auth,backendReady} from '../core/firebase.js';
-import '../core/notifications.js?v=20261214-notify-center-1';
+import '../core/notifications.js?v=20261214-notify-center-2';
 import {APP_CONFIG} from '../config/app-config.js';
 import {$,toast} from '../core/ui.js';
 import {GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,setPersistence,browserLocalPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js';
