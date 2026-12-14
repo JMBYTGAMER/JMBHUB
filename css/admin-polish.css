@@ -56,3 +56,28 @@
 .role-permission-grid label{display:flex;align-items:flex-start;gap:8px;color:#d9def2;font-size:11px;line-height:1.45}
 .role-permission-grid input{margin:2px 0 0;accent-color:#8b72ff;flex:0 0 auto}
 @media(max-width:760px){.role-select{max-width:100%;width:100%}.role-permissions{min-width:0}.admin-user-actions>*{flex:1 1 100%}}
+
+
+/* JMB HUB communications panel */
+.admin-notification-compose,.admin-notification-history,.admin-site-content{
+  margin-top:16px;padding:clamp(14px,2.3vw,22px);border:1px solid rgba(170,184,255,.14);
+  border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(11,16,34,.28));
+}
+.admin-notification-compose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-notification-compose .field{min-width:0}
+.admin-notification-compose .field.full{grid-column:1/-1}
+.admin-notification-compose textarea,.admin-site-content textarea{min-height:110px;resize:vertical}
+.admin-notification-compose .actions{grid-column:1/-1;align-items:center}
+.admin-notification-history>.section-title,.admin-site-content>.section-title{margin-bottom:10px}
+.admin-announcement-list{display:grid;gap:9px}
+.admin-announcement-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px;border:1px solid rgba(170,184,255,.12);border-radius:14px;background:rgba(4,9,22,.3)}
+.admin-announcement-row>div{min-width:0}
+.admin-announcement-row b{color:#f3f5ff;font-size:13px}
+.admin-announcement-row p{margin:5px 0;color:#b0bad4;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.admin-announcement-row small{color:#7f8baa;font-size:10px}
+@media(max-width:680px){
+ .admin-notification-compose{grid-template-columns:1fr}
+ .admin-notification-compose .field.full,.admin-notification-compose .actions{grid-column:auto}
+ .admin-announcement-row{display:grid;grid-template-columns:1fr}
+ .admin-notification-compose .actions>*{width:100%}
+}
