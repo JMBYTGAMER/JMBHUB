@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /functions/
 Disallow: /firebase/
-Sitemap: https://www.jmbhost.qzz.io/sitemap.xml
+Sitemap: https://jmbhost.qzz.io/sitemap.xml
